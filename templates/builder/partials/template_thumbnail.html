@@ -1,0 +1,68 @@
+{% comment %}
+Rendered miniature portfolio preview thumbnail generated from each template's authentic visual style.
+Avoids spawning 14 simultaneous WebGL contexts in the gallery.
+{% endcomment %}
+<div class="px-tpl-thumb" style="background: {{ tpl.preview_bg }}; color: {% if tpl.preview_bg == '#FFFFFF' or tpl.preview_bg == '#FAF5FF' or tpl.preview_bg == '#F8FAFC' or tpl.preview_bg == '#FCFBF7' %}#0F172A{% else %}#FFFFFF{% endif %};">
+    <div class="px-tpl-thumb-grid"></div>
+    <div class="px-thumb-3d-orb" style="background: radial-gradient(circle, {{ tpl.preview_accent }}, {{ tpl.default_primary }} 55%, transparent);"></div>
+
+    <div class="px-thumb-mini-window" style="background: {% if tpl.preview_bg == '#FFFFFF' or tpl.preview_bg == '#FAF5FF' or tpl.preview_bg == '#F8FAFC' or tpl.preview_bg == '#FCFBF7' %}rgba(255,255,255,0.90); border-color: rgba(15,23,42,0.12);{% else %}rgba(12,12,12,0.82); border-color: #292929;{% endif %}">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-1">
+                <span style="width:7px;height:7px;border-radius:50%;background:{{ tpl.preview_accent }};display:inline-block;"></span>
+                <span style="width:7px;height:7px;border-radius:50%;background:{{ tpl.default_primary }};display:inline-block;opacity:0.8;"></span>
+                <span class="ms-1 fw-bold px-mono" style="font-size: 0.64rem; opacity: 0.85;">{{ tpl.identifier }}</span>
+            </div>
+            {% if tpl.is_3d %}
+            <span class="badge" style="background: #B00000; color: #FFFFFF; font-size: 0.62rem;">Interactive 3D</span>
+            {% else %}
+            <span class="badge" style="background: {{ tpl.preview_accent }}; color: #FFFFFF; font-size: 0.62rem;">{{ tpl.category }}</span>
+            {% endif %}
+        </div>
+
+        <div class="row g-2 align-items-center my-1">
+            <div class="col-7">
+                <div class="fw-bold text-truncate" style="font-size: 0.86rem;">
+                    {{ label_name|default:tpl.name }}
+                </div>
+                <div class="text-truncate" style="font-size: 0.66rem; opacity: 0.72;">
+                    {% if tpl.is_3d %}WebGL 3D · {{ tpl.category }}{% else %}Classic · {{ tpl.category }}{% endif %}
+                </div>
+                <div class="d-flex gap-1 mt-1">
+                    <span style="height: 4px; width: 34px; border-radius: 3px; background: {{ tpl.preview_accent }};"></span>
+                    <span style="height: 4px; width: 22px; border-radius: 3px; background: {{ tpl.default_primary }}; opacity: 0.7;"></span>
+                </div>
+            </div>
+            <div class="col-5 text-end">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-3 px-thumb-icon-wrap"
+                     style="width: 58px; height: 48px; border: 1px solid {{ tpl.preview_accent }}66; background: linear-gradient(135deg, {{ tpl.default_primary }}33, #080808);">
+                    {% if tpl.identifier == 'dark-magic' %}
+                        <i data-lucide="book-open" style="width:20px;height:20px;color:{{ tpl.preview_accent }};"></i>
+                    {% elif tpl.identifier == 'cosmic-orbit' %}
+                        <i data-lucide="orbit" style="width:20px;height:20px;color:{{ tpl.preview_accent }};"></i>
+                    {% elif tpl.identifier == 'neural-core' %}
+                        <i data-lucide="brain-circuit" style="width:20px;height:20px;color:{{ tpl.preview_accent }};"></i>
+                    {% elif tpl.identifier == 'cyber-nexus' %}
+                        <i data-lucide="terminal" style="width:20px;height:20px;color:{{ tpl.preview_accent }};"></i>
+                    {% elif tpl.identifier == 'crimson-workspace' %}
+                        <i data-lucide="monitor" style="width:20px;height:20px;color:{{ tpl.preview_accent }};"></i>
+                    {% elif tpl.identifier == 'liquid-blood' %}
+                        <i data-lucide="droplets" style="width:20px;height:20px;color:{{ tpl.preview_accent }};"></i>
+                    {% elif tpl.identifier == 'minimal-luxury' %}
+                        <i data-lucide="crown" style="width:20px;height:20px;color:{{ tpl.preview_accent }};"></i>
+                    {% elif tpl.identifier == 'phantom-gallery' %}
+                        <i data-lucide="frame" style="width:20px;height:20px;color:{{ tpl.preview_accent }};"></i>
+                    {% else %}
+                        <i data-lucide="layout-template" style="width:20px;height:20px;color:{{ tpl.preview_accent }};"></i>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-1">
+            <div class="col-4"><div style="height: 22px; border-radius: 5px; border: 1px solid {{ tpl.preview_accent }}44; background: {{ tpl.preview_accent }}18;"></div></div>
+            <div class="col-4"><div style="height: 22px; border-radius: 5px; border: 1px solid {{ tpl.preview_accent }}44; background: {{ tpl.preview_accent }}12;"></div></div>
+            <div class="col-4"><div style="height: 22px; border-radius: 5px; border: 1px solid {{ tpl.preview_accent }}44; background: {{ tpl.preview_accent }}18;"></div></div>
+        </div>
+    </div>
+</div>

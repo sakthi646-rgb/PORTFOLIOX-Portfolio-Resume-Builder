@@ -1,0 +1,18 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}Delete Portfolio{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 520px;">
+    <div class="px-card p-4 text-center">
+        <i class="bi bi-exclamation-triangle fs-1 text-danger mb-3 d-block"></i>
+        <h2 class="h5 fw-bold mb-2">Delete "{{ object.portfolio_title }}"?</h2>
+        <p class="small px-muted mb-4">This permanently deletes the portfolio and all associated skills, education, experience, projects, resumes, and analytics records.</p>
+        <form method="post" class="d-flex justify-content-center gap-2">
+            {% csrf_token %}
+            <a href="{% url 'builder:portfolio_list' %}" class="btn btn-px-outline">Cancel</a>
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

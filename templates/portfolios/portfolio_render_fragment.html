@@ -1,0 +1,501 @@
+{% comment %}
+Reusable portfolio template renderer across public URL, owner preview, live editor, and gallery previews.
+Supports all 6 classic templates + 8 Blood Black Interactive 3D templates with Phase 2 interactive experiences.
+{% endcomment %}
+<div class="pt-root tpl-{{ template_id }}" style="--tpl-primary: {{ portfolio.primary_color|default:'#B80000' }}; --tpl-secondary: {{ portfolio.secondary_color|default:'#FF1525' }};">
+
+    {% if template_meta.is_3d %}
+    <script type="application/json" class="pt-3d-data">
+        {
+            "ownerName": "{{ portfolio.full_name|escapejs }}",
+            "skills": [{% for sk in skills %}"{{ sk.name|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+            "projects": [
+                {% for proj in projects %}
+                {
+                    "title": "{{ proj.title|escapejs }}",
+                    "description": "{{ proj.description|escapejs }}",
+                    "image": "{% if proj.image %}{{ proj.image.url|escapejs }}{% endif %}",
+                    "techs": [{% for t in proj.tech_list %}"{{ t|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]
+                }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]
+        }
+    </script>
+    {% endif %}
+
+    <div class="pt-container">
+
+        {% if template_meta.is_3d %}
+        <!-- Template-Specific Navigation Bar + Quality & Audio Controls -->
+        <nav class="pt-3d-nav" aria-label="Portfolio Navigation">
+            <div class="d-flex align-items-center gap-2">
+                <span class="pt-pill">{{ template_meta.badge }}</span>
+                <strong class="small">{{ portfolio.full_name }}</strong>
+            </div>
+
+            <div class="pt-3d-nav-links align-items-center">
+                {% if template_id == 'cosmic-orbit' %}
+                    <button type="button" class="pt-3d-nav-link" data-cosmic-sector="section-intro-hero">Sun · Intro</button>
+                    <button type="button" class="pt-3d-nav-link" data-cosmic-sector="section-about">Mercury · About</button>
+                    <button type="button" class="pt-3d-nav-link" data-cosmic-sector="section-skills">Venus · Skills</button>
+                    <button type="button" class="pt-3d-nav-link" data-cosmic-sector="section-projects">Earth · Projects</button>
+                    <button type="button" class="pt-3d-nav-link" data-cosmic-sector="section-experience">Mars · Exp</button>
+                    <button type="button" class="pt-3d-nav-link" data-cosmic-sector="section-education">Jupiter · Edu</button>
+                    <button type="button" class="pt-3d-nav-link" data-cosmic-sector="section-certifications">Saturn · Certs</button>
+                    <button type="button" class="pt-3d-nav-link" data-cosmic-sector="section-contact">Neptune · Contact</button>
+                {% elif template_id == 'dark-magic' %}
+                    <button type="button" class="pt-3d-nav-link" data-magic-reset>1. Sanctuary</button>
+                    <button type="button" class="pt-3d-nav-link" data-magic-enter>2. Open Tome</button>
+                    <button type="button" class="pt-3d-nav-link" data-magic-select-realm="developer">Developer Realm</button>
+                    <button type="button" class="pt-3d-nav-link" data-magic-select-realm="talents">Talents Realm</button>
+                    <button type="button" class="pt-3d-nav-link" data-magic-close-tome>4. Closing</button>
+                {% elif template_id == 'neural-core' %}
+                    <button type="button" class="pt-3d-nav-link" data-neural-node="section-skills">Skills Node</button>
+                    <button type="button" class="pt-3d-nav-link" data-neural-node="section-projects">ML Projects</button>
+                    <button type="button" class="pt-3d-nav-link" data-neural-node="section-experience">Experience</button>
+                    <button type="button" class="pt-3d-nav-link" data-neural-node="section-education">Education</button>
+                    <button type="button" class="pt-3d-nav-link" data-neural-node="section-achievements">Achievements</button>
+                    <button type="button" class="pt-3d-nav-link" data-neural-node="section-contact">Contact</button>
+                {% elif template_id == 'crimson-workspace' %}
+                    <button type="button" class="pt-3d-nav-link" data-workspace-focus="projects">Laptop · Projects</button>
+                    <button type="button" class="pt-3d-nav-link" data-workspace-focus="skills">Monitors · Skills</button>
+                    <button type="button" class="pt-3d-nav-link" data-workspace-focus="education">Bookshelf · Education</button>
+                    <button type="button" class="pt-3d-nav-link" data-workspace-focus="achievements">Certs · Awards</button>
+                    <button type="button" class="pt-3d-nav-link" data-workspace-focus="contact">Phone · Contact</button>
+                    <button type="button" class="pt-3d-nav-link" data-workspace-focus="about">Photo · About</button>
+                    <button type="button" class="pt-3d-nav-link" data-workspace-focus="reset">Reset</button>
+                {% elif template_id == 'liquid-blood' %}
+                    <a href="#section-about" class="pt-3d-nav-link" data-liquid-section>About</a>
+                    <a href="#section-skills" class="pt-3d-nav-link" data-liquid-section>Skills</a>
+                    <a href="#section-projects" class="pt-3d-nav-link" data-liquid-section>Projects</a>
+                    <a href="#section-education" class="pt-3d-nav-link" data-liquid-section>Education</a>
+                    <a href="#section-contact" class="pt-3d-nav-link" data-liquid-section>Contact</a>
+                {% else %}
+                    <a href="#section-about" class="pt-3d-nav-link">About</a>
+                    <a href="#section-skills" class="pt-3d-nav-link">Skills</a>
+                    <a href="#section-projects" class="pt-3d-nav-link">Projects</a>
+                    <a href="#section-education" class="pt-3d-nav-link">Education</a>
+                    <a href="#section-contact" class="pt-3d-nav-link">Contact</a>
+                {% endif %}
+
+                <button type="button" class="pt-3d-nav-link" data-skip-3d-anim title="Skip scroll & reveal animations">Skip Anim</button>
+                <button type="button" class="pt-3d-nav-link" data-ambient-audio-toggle title="Toggle optional ambient soundscape">
+                    <i class="bi bi-volume-mute"></i> Audio: Muted
+                </button>
+                <select class="form-select form-select-sm d-inline-block w-auto ms-1" data-px-quality-select aria-label="Graphics Quality" style="font-size:0.74rem;background:#080808;color:#FFF;border-color:#292929;">
+                    <option value="LOW">Quality: LOW</option>
+                    <option value="MEDIUM">Quality: MEDIUM</option>
+                    <option value="HIGH">Quality: HIGH</option>
+                    <option value="ULTRA">Quality: ULTRA</option>
+                </select>
+            </div>
+        </nav>
+
+        <!-- Interactive 3D WebGL Scene Stage -->
+        <div class="pt-3d-stage mb-4" data-px-3d-stage="{{ template_id }}">
+            <canvas class="pt-3d-canvas" aria-label="{{ template_meta.name }} Interactive 3D Scene"></canvas>
+
+            <div class="pt-3d-loader">
+                <div class="small fw-semibold">Loading {{ template_meta.name }} 3D Experience...</div>
+                <div class="pt-3d-loader-track"><div class="pt-3d-loader-bar"></div></div>
+                <div class="small px-mono pt-3d-loader-pct">15%</div>
+            </div>
+
+            <div class="pt-webgl-fallback d-none">
+                <div class="pt-pill mb-2">WebGL Fallback Active</div>
+                <h2 class="h5 fw-bold mb-1">{{ template_meta.name }}</h2>
+                <p class="small pt-muted-tpl mb-0" style="max-width: 420px;">
+                    WebGL acceleration is unavailable in this environment. All portfolio sections, projects, and resume downloads remain fully accessible below.
+                </p>
+            </div>
+
+            <!-- Dark Magic Scene 1 / Scene 2 / Scene 4 Overlay Panel -->
+            {% if template_id == 'dark-magic' %}
+            <div class="position-absolute top-0 start-0 end-0 p-3 d-flex justify-content-between align-items-start pointer-events-none" style="z-index: 3;">
+                <div data-magic-scene="intro" class="p-3 rounded-3" style="background: rgba(8,2,3,0.82); border: 1px solid rgba(255,21,37,0.45); pointer-events: auto; max-width: 340px;">
+                    <div class="small px-mono" style="color:#FF1525;">SANCTUARY · SCENE 1</div>
+                    <div class="h5 fw-bold mb-1">{{ portfolio.full_name }}</div>
+                    <p class="small pt-muted-tpl mb-2">{{ portfolio.professional_title|default:'Developer & Creator' }}</p>
+                    <button type="button" class="btn btn-sm text-white fw-semibold" style="background: linear-gradient(135deg,#FF1525,#B80000);" data-magic-enter>
+                        Enter Portfolio
+                    </button>
+                </div>
+
+                <div data-magic-scene="book" class="d-none p-3 rounded-3" style="background: rgba(8,2,3,0.86); border: 1px solid rgba(255,21,37,0.45); pointer-events: auto; max-width: 460px;">
+                    <div class="small px-mono mb-2" style="color:#FF1525;">CHOOSE YOUR REALM</div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <button type="button" class="btn btn-sm w-100 text-start text-white p-2" style="background:rgba(184,0,0,0.22); border:1px solid #B80000;" data-magic-select-realm="developer">
+                                <div class="fw-bold small">LEFT: DEVELOPER</div>
+                                <div style="font-size:0.7rem;opacity:0.8;">Skills, Languages, Projects, Education</div>
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button type="button" class="btn btn-sm w-100 text-start text-white p-2" style="background:rgba(120,0,0,0.22); border:1px solid #780000;" data-magic-select-realm="talents">
+                                <div class="fw-bold small">RIGHT: TALENTS</div>
+                                <div style="font-size:0.7rem;opacity:0.8;">Photography, Drawing, Team &amp; Creative</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-magic-scene="closing" class="d-none p-3 rounded-3" style="background: rgba(8,2,3,0.86); border: 1px solid rgba(255,21,37,0.45); pointer-events: auto;">
+                    <div class="small px-mono" style="color:#FF1525;">SCENE 4 · CLOSING</div>
+                    <div class="fw-bold small mb-2">Tome sealed. Crimson particles formed {{ portfolio.full_name }}.</div>
+                    <button type="button" class="btn btn-sm btn-outline-light" data-magic-reset>Reopen Sanctuary</button>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="pt-3d-hud-footer">
+                {% if template_id == 'dark-magic' %}
+                    <span data-magic-status>Scene 1 · Click Book or Enter Portfolio</span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="pt-3d-nav-link" data-magic-toggle-book>Open / Close Book</button>
+                        <button type="button" class="pt-3d-nav-link" data-magic-turn-page>Turn Page</button>
+                    </div>
+                {% elif template_id == 'cosmic-orbit' %}
+                    <span data-cosmic-status>Click Sun or any Planet (Mercury–Neptune) to zoom in</span>
+                    <button type="button" class="pt-3d-nav-link" data-cosmic-return>Return to Universe</button>
+                {% elif template_id == 'neural-core' %}
+                    <span data-neural-status>Click any glowing Neural Region to inspect</span>
+                    <span class="pt-pill">Neural Raycast</span>
+                {% elif template_id == 'crimson-workspace' %}
+                    <span data-workspace-status>Click Laptop, Monitors, Bookshelf, Certs, Phone, or Photo</span>
+                    <span class="pt-pill">3D Studio Room</span>
+                {% elif template_id == 'phantom-gallery' %}
+                    <span>Click frames to inspect or walk the exhibition</span>
+                    <div class="d-flex gap-1">
+                        <button type="button" class="pt-3d-nav-link" data-gallery-walk="prev">Prev</button>
+                        <button type="button" class="pt-3d-nav-link" data-gallery-walk="reset">Overview</button>
+                        <button type="button" class="pt-3d-nav-link" data-gallery-walk="next">Next</button>
+                        <button type="button" class="pt-3d-nav-link" data-studio-inspect="0">Lightbox</button>
+                    </div>
+                {% else %}
+                    <span>{{ template_meta.name }} · Drag to Orbit · Scroll for Depth</span>
+                    <span class="pt-pill">WebGL · PBR</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Hero / Identity -->
+        <header class="pt-hero" id="section-intro-hero">
+            <div class="row align-items-center g-4">
+                <div class="col-auto">
+                    {% if portfolio.profile_picture %}
+                        <img src="{{ portfolio.profile_picture.url }}" alt="{{ portfolio.full_name }}" class="pt-avatar">
+                    {% else %}
+                        <div class="pt-avatar-placeholder">{{ portfolio.full_name|slice:":1"|upper }}</div>
+                    {% endif %}
+                </div>
+                <div class="col">
+                    {% if template_id == 'modern-developer' %}
+                        <span class="pt-pill pt-mono mb-2">&gt;_ portfolio.init()</span>
+                    {% elif template_id == 'cyber-nexus' %}
+                        <div class="pt-blood-terminal mb-3">
+                            <span class="pt-blood-terminal-typed" data-terminal-text="> whoami :: {{ portfolio.full_name }} // {{ portfolio.professional_title }}"></span>
+                        </div>
+                    {% elif template_meta.is_3d %}
+                        <span class="pt-pill mb-2">{{ template_meta.badge }}</span>
+                    {% endif %}
+
+                    <h1 class="display-6 fw-bold mb-1">{{ portfolio.full_name }}</h1>
+                    {% if portfolio.professional_title %}
+                        <p class="fs-5 mb-2 pt-muted-tpl">{{ portfolio.professional_title }}</p>
+                    {% endif %}
+                    <div class="d-flex flex-wrap gap-3 small pt-muted-tpl mb-3">
+                        {% if portfolio.location %}
+                            <span><i class="bi bi-geo-alt"></i> {{ portfolio.location }}</span>
+                        {% endif %}
+                        {% if portfolio.email and portfolio.show_email_public %}
+                            <span><i class="bi bi-envelope"></i> {{ portfolio.email }}</span>
+                        {% endif %}
+                        {% if portfolio.phone_number and portfolio.show_phone_public %}
+                            <span><i class="bi bi-telephone"></i> {{ portfolio.phone_number }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if portfolio.github_url %}
+                            <a href="{{ portfolio.github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-github"></i> GitHub
+                            </a>
+                        {% endif %}
+                        {% if portfolio.linkedin_url %}
+                            <a href="{{ portfolio.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-linkedin"></i> LinkedIn
+                            </a>
+                        {% endif %}
+                        {% if portfolio.personal_website %}
+                            <a href="{{ portfolio.personal_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-globe"></i> Website
+                            </a>
+                        {% endif %}
+                        {% if is_sample_preview %}
+                            <a href="{% url 'builder:template_sample_resume' template_id %}" class="btn btn-sm fw-semibold text-white" style="background: linear-gradient(135deg, #FF1525, #B80000);">
+                                <i class="bi bi-file-earmark-arrow-down"></i> Download Sample Resume PDF
+                            </a>
+                        {% elif portfolio.allow_resume_download and portfolio.is_published %}
+                            <a href="{% url 'builder:public_portfolio_resume' portfolio.slug %}" class="btn btn-sm fw-semibold text-white" style="background-color: var(--tpl-primary);">
+                                <i class="bi bi-file-earmark-arrow-down"></i> Download Resume PDF
+                            </a>
+                        {% elif portfolio.allow_resume_download and is_preview and portfolio.id %}
+                            <span class="btn btn-sm text-white opacity-75" style="background-color: var(--tpl-primary);">
+                                <i class="bi bi-file-earmark-arrow-down"></i> Resume PDF Ready
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Ordered & Visible Portfolio Sections -->
+        {% for sec in sections %}
+            {% if sec.is_visible %}
+
+                {% if sec.section_name == 'about' and portfolio.biography %}
+                <section class="pt-section" id="section-about" data-realm-section="talents">
+                    <h2 class="pt-section-title"><i class="bi bi-person-lines-fill"></i> {% if template_id == 'dark-magic' %}Creative Talents &amp; About{% else %}About{% endif %}</h2>
+                    <div class="pt-card">
+                        <p class="mb-0" style="white-space: pre-line;">{{ portfolio.biography }}</p>
+                        {% if template_id == 'dark-magic' %}
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <span class="pt-pill">Photography</span>
+                            <span class="pt-pill">Drawing &amp; Visual Arts</span>
+                            <span class="pt-pill">Team Management</span>
+                            <span class="pt-pill">Creative Problem Solving</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if sec.section_name == 'skills' and skills %}
+                <section class="pt-section" id="section-skills" data-realm-section="developer">
+                    <h2 class="pt-section-title"><i class="bi bi-lightning-charge"></i> Skills</h2>
+                    <div class="row g-3">
+                        {% for sk in skills %}
+                        <div class="col-12 col-md-6">
+                            <div class="pt-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <strong>{{ sk.name }}</strong>
+                                        <span class="small pt-muted-tpl d-block">{{ sk.category }}</span>
+                                    </div>
+                                    <span class="pt-pill">{{ sk.proficiency }}%</span>
+                                </div>
+                                <div class="pt-progress" role="progressbar" aria-valuenow="{{ sk.proficiency }}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="pt-progress-bar" style="width: {{ sk.proficiency }}%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if sec.section_name == 'experience' and experiences %}
+                <section class="pt-section" id="section-experience" data-realm-section="developer">
+                    <h2 class="pt-section-title"><i class="bi bi-briefcase"></i> Experience</h2>
+                    <div class="d-flex flex-column gap-3">
+                        {% for exp in experiences %}
+                        <div class="pt-card">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+                                <div>
+                                    <h3 class="h6 fw-bold mb-0">{{ exp.job_title }}</h3>
+                                    <div class="small pt-muted-tpl">{{ exp.company_name }} &middot; {{ exp.employment_type }}</div>
+                                </div>
+                                <span class="pt-pill">
+                                    {{ exp.start_date }} &ndash; {% if exp.currently_working %}Present{% else %}{{ exp.end_date|default:'N/A' }}{% endif %}
+                                </span>
+                            </div>
+                            {% if exp.description %}
+                                <p class="small mb-0 mt-2" style="white-space: pre-line;">{{ exp.description }}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if sec.section_name == 'projects' and projects %}
+                <section class="pt-section" id="section-projects" data-realm-section="developer">
+                    <h2 class="pt-section-title"><i class="bi bi-kanban"></i> Projects</h2>
+                    <div class="row g-3">
+                        {% for proj in projects %}
+                        <div class="col-12 col-md-6">
+                            <div class="pt-card d-flex flex-column">
+                                {% if proj.image %}
+                                    <img src="{{ proj.image.url }}" alt="{{ proj.title }}" class="pt-project-img">
+                                {% endif %}
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <h3 class="h6 fw-bold mb-0">{{ proj.title }}</h3>
+                                    {% if proj.is_featured %}
+                                        <span class="pt-pill">Featured</span>
+                                    {% endif %}
+                                </div>
+                                <p class="small flex-grow-1 mb-3">{{ proj.description }}</p>
+                                {% if proj.tech_list %}
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    {% for tech in proj.tech_list %}
+                                        <span class="pt-pill">{{ tech }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <div class="d-flex flex-wrap gap-2 mt-auto">
+                                    {% if template_id == 'phantom-gallery' %}
+                                        <button type="button" class="btn btn-sm btn-outline-light" data-studio-inspect="{{ forloop.counter0 }}">
+                                            <i class="bi bi-arrows-fullscreen"></i> Inspect Fullscreen
+                                        </button>
+                                    {% endif %}
+                                    {% if proj.github_url %}
+                                        <a href="{{ proj.github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-github"></i> Code
+                                        </a>
+                                    {% endif %}
+                                    {% if proj.live_demo_url %}
+                                        <a href="{{ proj.live_demo_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm text-white" style="background-color: var(--tpl-primary);">
+                                            <i class="bi bi-box-arrow-up-right"></i> Live Demo
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if sec.section_name == 'education' and educations %}
+                <section class="pt-section" id="section-education" data-realm-section="developer">
+                    <h2 class="pt-section-title"><i class="bi bi-mortarboard"></i> Education</h2>
+                    <div class="row g-3">
+                        {% for edu in educations %}
+                        <div class="col-12 col-md-6">
+                            <div class="pt-card">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <h3 class="h6 fw-bold mb-1">{{ edu.degree }}{% if edu.department %} ({{ edu.department }}){% endif %}</h3>
+                                        <div class="small pt-muted-tpl">{{ edu.institution_name }}</div>
+                                    </div>
+                                    <span class="pt-pill">{{ edu.start_year }} &ndash; {{ edu.end_year|default:'Present' }}</span>
+                                </div>
+                                {% if edu.grade_or_cgpa %}
+                                    <div class="small fw-semibold mt-2">Grade / CGPA: {{ edu.grade_or_cgpa }}</div>
+                                {% endif %}
+                                {% if edu.description %}
+                                    <p class="small mb-0 mt-2">{{ edu.description }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if sec.section_name == 'certifications' and certifications %}
+                <section class="pt-section" id="section-certifications" data-realm-section="talents">
+                    <h2 class="pt-section-title"><i class="bi bi-patch-check"></i> Certifications</h2>
+                    <div class="row g-3">
+                        {% for cert in certifications %}
+                        <div class="col-12 col-md-6">
+                            <div class="pt-card">
+                                <h3 class="h6 fw-bold mb-1">{{ cert.certificate_name }}</h3>
+                                <div class="small pt-muted-tpl">{{ cert.issuing_organization }}{% if cert.issue_date %} &middot; {{ cert.issue_date }}{% endif %}</div>
+                                <div class="d-flex gap-2 mt-2">
+                                    {% if cert.credential_url %}
+                                        <a href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer" class="small fw-semibold">Verify Credential <i class="bi bi-arrow-up-right"></i></a>
+                                    {% endif %}
+                                    {% if cert.certificate_file %}
+                                        <a href="{{ cert.certificate_file.url }}" target="_blank" rel="noopener noreferrer" class="small fw-semibold">View File <i class="bi bi-file-earmark"></i></a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if sec.section_name == 'achievements' and achievements %}
+                <section class="pt-section" id="section-achievements" data-realm-section="talents">
+                    <h2 class="pt-section-title"><i class="bi bi-trophy"></i> Achievements</h2>
+                    <div class="row g-3">
+                        {% for ach in achievements %}
+                        <div class="col-12 col-md-6">
+                            <div class="pt-card">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <h3 class="h6 fw-bold mb-1">{{ ach.title }}</h3>
+                                    {% if ach.achievement_date %}
+                                        <span class="pt-pill">{{ ach.achievement_date }}</span>
+                                    {% endif %}
+                                </div>
+                                {% if ach.description %}
+                                    <p class="small mb-0 mt-1">{{ ach.description }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if sec.section_name == 'contact' and portfolio.show_contact_form %}
+                <section class="pt-section" id="section-contact" data-realm-section="closing,developer,talents">
+                    <h2 class="pt-section-title"><i class="bi bi-envelope-paper"></i> Get In Touch</h2>
+                    <div class="pt-card">
+                        {% if is_preview or is_sample_preview %}
+                            <p class="small pt-muted-tpl mb-0">
+                                Contact form is active for visitors on your published URL.
+                            </p>
+                        {% elif contact_form %}
+                            <form method="post" action="{% url 'builder:public_portfolio' portfolio.slug %}" class="row g-3">
+                                {% csrf_token %}
+                                {{ contact_form.website_hp }}
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Your Name</label>
+                                    {{ contact_form.sender_name }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Your Email</label>
+                                    {{ contact_form.email }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Subject</label>
+                                    {{ contact_form.subject }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Message</label>
+                                    {{ contact_form.message }}
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn text-white fw-semibold px-4" style="background-color: var(--tpl-primary);">
+                                        <i class="bi bi-send"></i> Send Message
+                                    </button>
+                                </div>
+                            </form>
+                        {% endif %}
+                    </div>
+                </section>
+                {% endif %}
+
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    {% if template_id == 'phantom-gallery' %}
+    <div class="pt-studio-lightbox" role="dialog" aria-modal="true" aria-label="Phantom Gallery Fullscreen Viewer">
+        <div class="pt-studio-lightbox-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 fw-bold mb-0" data-lb-title>Project Title</h3>
+                <button type="button" class="btn btn-sm btn-outline-light" data-lb-close aria-label="Close Viewer">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <img src="" alt="Project Visual" data-lb-img class="img-fluid rounded-3 mb-3 w-100 d-none" style="max-height: 360px; object-fit: cover;">
+            <p class="small text-secondary mb-2" data-lb-tech></p>
+            <p class="small mb-0" data-lb-desc></p>
+        </div>
+    </div>
+    {% endif %}
+</div>

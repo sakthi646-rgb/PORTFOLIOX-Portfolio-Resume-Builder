@@ -1,0 +1,47 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}Resume Builder{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Resume Builder &amp; PDF Studio</h2>
+        <p class="px-muted small mb-0">Generate A4 ATS-friendly, Modern, Creative, or Executive PDF resumes directly from your portfolios.</p>
+    </div>
+    <a href="{% url 'builder:resume_create' %}" class="btn btn-px-primary">
+        <i class="bi bi-plus-lg"></i> Create Resume
+    </a>
+</div>
+
+{% if resumes %}
+<div class="row g-4">
+    {% for r in resumes %}
+    <div class="col-md-6 col-xl-4">
+        <div class="px-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <h3 class="h5 fw-bold mb-1">{{ r.title }}</h3>
+                    <div class="small px-muted">Portfolio: {{ r.portfolio.portfolio_title }}</div>
+                </div>
+                <span class="badge bg-primary">{{ r.get_selected_template_display }}</span>
+            </div>
+            <div class="small px-muted mb-3">Updated {{ r.updated_at|timesince }} ago</div>
+            <div class="d-flex flex-wrap gap-2 mt-auto">
+                <a href="{% url 'builder:resume_edit' r.pk %}" class="btn btn-sm btn-px-outline">Customize</a>
+                <a href="{% url 'builder:resume_preview' r.pk %}" class="btn btn-sm btn-px-outline"><i class="bi bi-eye"></i> Preview</a>
+                <a href="{% url 'builder:resume_download' r.pk %}" class="btn btn-sm btn-px-primary"><i class="bi bi-file-earmark-arrow-down"></i> Download PDF</a>
+                <a href="{% url 'builder:resume_delete' r.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="px-card p-5 text-center">
+    <i class="bi bi-file-earmark-pdf fs-1 text-primary mb-2 d-block"></i>
+    <h3 class="h5 fw-bold">No Resumes Created Yet</h3>
+    <p class="small px-muted mb-3">Create a resume linked to any of your portfolios and export an A4 PDF in seconds.</p>
+    <a href="{% url 'builder:resume_create' %}" class="btn btn-px-primary">Create Your First Resume</a>
+</div>
+{% endif %}
+{% endblock %}

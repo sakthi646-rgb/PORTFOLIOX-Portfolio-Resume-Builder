@@ -1,0 +1,119 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}{% if is_create %}Create Resume{% else %}Customize Resume — {{ resume.title }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="px-card p-4">
+            <h2 class="h5 fw-bold mb-3">{% if is_create %}Create New Resume{% else %}Customize Resume{% endif %}</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Source Portfolio</label>
+                    {{ form.portfolio }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Resume Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Resume Template</label>
+                    {{ form.selected_template }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Accent Color</label>
+                    {{ form.accent_color }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Custom Summary (optional)</label>
+                    {{ form.custom_summary }}
+                </div>
+                <div class="mb-3 border-top pt-3">
+                    <div class="small fw-bold mb-2">Included Sections</div>
+                    <div class="row g-2 small">
+                        <div class="col-6 form-check">{{ form.include_summary }} <label class="form-check-label">Summary</label></div>
+                        <div class="col-6 form-check">{{ form.include_skills }} <label class="form-check-label">Skills</label></div>
+                        <div class="col-6 form-check">{{ form.include_experience }} <label class="form-check-label">Experience</label></div>
+                        <div class="col-6 form-check">{{ form.include_projects }} <label class="form-check-label">Projects</label></div>
+                        <div class="col-6 form-check">{{ form.include_education }} <label class="form-check-label">Education</label></div>
+                        <div class="col-6 form-check">{{ form.include_certifications }} <label class="form-check-label">Certifications</label></div>
+                        <div class="col-6 form-check">{{ form.include_achievements }} <label class="form-check-label">Achievements</label></div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-px-primary flex-grow-1">Save Resume</button>
+                    {% if not is_create %}
+                    <a href="{% url 'builder:resume_download' resume.pk %}" class="btn btn-success text-white">
+                        <i class="bi bi-file-earmark-arrow-down"></i> Download PDF
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        {% if not is_create %}
+        <div class="px-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Live Resume Preview ({{ resume.get_selected_template_display }})</h3>
+                <a href="{% url 'builder:resume_preview' resume.pk %}" class="btn btn-sm btn-px-outline">Full Preview</a>
+            </div>
+            <div class="bg-white text-dark rounded p-4 shadow-sm border" style="border-top: 5px solid {{ resume.accent_color }} !important;">
+                <h4 class="fw-bold mb-0" style="color: {{ resume.accent_color }};">{{ portfolio.full_name }}</h4>
+                <div class="small text-secondary mb-2">{{ portfolio.professional_title }}</div>
+                <div class="small text-muted border-bottom pb-2 mb-3">
+                    {{ portfolio.email }}{% if portfolio.phone_number %} &middot; {{ portfolio.phone_number }}{% endif %}{% if portfolio.location %} &middot; {{ portfolio.location }}{% endif %}
+                </div>
+                {% if included.summary %}
+                <div class="small fw-bold text-uppercase mb-1" style="color: {{ resume.accent_color }};">Professional Summary</div>
+                <p class="small text-dark mb-3">{{ resume.custom_summary|default:portfolio.biography }}</p>
+                {% endif %}
+                {% if included.skills and portfolio.skills.exists %}
+                <div class="small fw-bold text-uppercase mb-1" style="color: {{ resume.accent_color }};">Skills</div>
+                <p class="small text-dark mb-3">
+                    {% for sk in portfolio.skills.all %}{{ sk.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                </p>
+                {% endif %}
+                {% if included.experience and portfolio.experiences.exists %}
+                <div class="small fw-bold text-uppercase mb-1" style="color: {{ resume.accent_color }};">Experience</div>
+                {% for exp in portfolio.experiences.all %}
+                <div class="small mb-2">
+                    <strong>{{ exp.job_title }}</strong> &mdash; {{ exp.company_name }}
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% if included.projects and portfolio.projects.exists %}
+                <div class="small fw-bold text-uppercase mt-2 mb-1" style="color: {{ resume.accent_color }};">Projects</div>
+                {% for proj in portfolio.projects.all %}
+                <div class="small mb-1"><strong>{{ proj.title }}</strong>: {{ proj.description|truncatechars:120 }}</div>
+                {% endfor %}
+                {% endif %}
+                {% if included.education and portfolio.educations.exists %}
+                <div class="small fw-bold text-uppercase mt-2 mb-1" style="color: {{ resume.accent_color }};">Education</div>
+                {% for edu in portfolio.educations.all %}
+                <div class="small"><strong>{{ edu.degree }}</strong> &mdash; {{ edu.institution_name }} ({{ edu.start_year }}&ndash;{{ edu.end_year|default:'Present' }})</div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="px-card p-4">
+            <h3 class="h6 fw-bold mb-3">Available A4 Resume Templates</h3>
+            <div class="d-flex flex-column gap-3">
+                {% for rtpl in resume_templates %}
+                <div class="p-3 rounded border" style="border-color: var(--px-border) !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>{{ rtpl.name }}</strong>
+                        {% if rtpl.recommended %}<span class="badge bg-success">ATS Friendly</span>{% endif %}
+                    </div>
+                    <p class="small px-muted mb-0">{{ rtpl.description }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

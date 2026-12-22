@@ -1,0 +1,124 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}Skills Management{% endblock %}
+
+{% block content %}
+{% include 'builder/partials/portfolio_selector.html' %}
+
+{% if portfolio %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="px-card p-4">
+            <h2 class="h5 fw-bold mb-3">{% if edit_instance %}Edit Skill{% else %}Add Skill{% endif %}</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="portfolio_id" value="{{ portfolio.pk }}">
+                {% if edit_instance %}<input type="hidden" name="edit_id" value="{{ edit_instance.pk }}">{% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label">Skill Name</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    {{ form.category }}
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label">Proficiency</label>
+                        <span id="proficiencyVal" class="badge bg-primary">{{ form.proficiency.value|default:80 }}%</span>
+                    </div>
+                    {{ form.proficiency }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Display Order</label>
+                    {{ form.display_order }}
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-px-primary flex-grow-1">{% if edit_instance %}Update{% else %}Add Skill{% endif %}</button>
+                    {% if edit_instance %}<a href="{% url 'builder:skill_manage' %}?portfolio={{ portfolio.pk }}" class="btn btn-px-outline">Cancel</a>{% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="px-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">Saved Skills ({{ items|length }})</h2>
+            </div>
+            {% if items %}
+            <div class="d-flex flex-column gap-3" id="skillSortList" data-reorder-url="{% url 'builder:api_skills_reorder' portfolio.pk %}" data-csrf="{{ csrf_token }}">
+                {% for sk in items %}
+                <div class="p-3 rounded border" data-skill-id="{{ sk.pk }}" style="border-color: var(--px-border) !important;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                            <strong>{{ sk.name }}</strong>
+                            <span class="badge bg-secondary ms-2">{{ sk.category }}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="small fw-semibold">{{ sk.proficiency }}%</span>
+                            <button type="button" class="btn btn-sm btn-px-outline py-0 px-1 skill-up" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+                            <button type="button" class="btn btn-sm btn-px-outline py-0 px-1 skill-down" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+                            <a href="{% url 'builder:skill_manage' %}?portfolio={{ portfolio.pk }}&edit={{ sk.pk }}" class="btn btn-sm btn-px-outline">Edit</a>
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="portfolio_id" value="{{ portfolio.pk }}">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="item_id" value="{{ sk.pk }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" style="width: {{ sk.proficiency }}%; background: var(--px-primary);"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="small px-muted mb-0">No skills added yet. Add your first skill using the form.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="px-card p-5 text-center">
+    <h2 class="h5 fw-bold">No Portfolio Selected</h2>
+    <p class="small px-muted">Create a portfolio first to manage skills.</p>
+    <a href="{% url 'builder:portfolio_create' %}" class="btn btn-px-primary">Create Portfolio</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const slider = document.querySelector('input[type="range"][name="proficiency"]');
+    const badge = document.getElementById('proficiencyVal');
+    if (slider && badge) {
+        slider.addEventListener('input', () => { badge.textContent = slider.value + '%'; });
+    }
+    const list = document.getElementById('skillSortList');
+    if (list) {
+        const saveOrder = async () => {
+            const ids = Array.from(list.querySelectorAll('[data-skill-id]')).map((el) => parseInt(el.getAttribute('data-skill-id'), 10));
+            await fetch(list.getAttribute('data-reorder-url'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': list.getAttribute('data-csrf') },
+                body: JSON.stringify({ skill_ids: ids })
+            });
+        };
+        list.querySelectorAll('[data-skill-id]').forEach((row) => {
+            row.querySelector('.skill-up').addEventListener('click', () => {
+                if (row.previousElementSibling) { row.previousElementSibling.before(row); saveOrder(); }
+            });
+            row.querySelector('.skill-down').addEventListener('click', () => {
+                if (row.nextElementSibling) { row.nextElementSibling.after(row); saveOrder(); }
+            });
+        });
+    }
+})();
+</script>
+{% endblock %}

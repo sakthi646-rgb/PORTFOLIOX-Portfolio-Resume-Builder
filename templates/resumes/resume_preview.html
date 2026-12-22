@@ -1,0 +1,114 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}Resume Preview — {{ resume.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-0">{{ resume.title }}</h2>
+        <span class="small px-muted">Template: {{ resume.get_selected_template_display }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'builder:resume_edit' resume.pk %}" class="btn btn-sm btn-px-outline">Customize</a>
+        <a href="{% url 'builder:resume_download' resume.pk %}" class="btn btn-sm btn-px-primary">
+            <i class="bi bi-file-earmark-arrow-down"></i> Download A4 PDF
+        </a>
+    </div>
+</div>
+
+<div class="mx-auto bg-white text-dark rounded shadow p-4 p-md-5" style="max-width: 820px;">
+    <div class="pb-3 mb-3 border-bottom" style="border-color: {{ resume.accent_color }} !important;">
+        <h1 class="h3 fw-bold mb-1" style="color: {{ resume.accent_color }};">{{ portfolio.full_name }}</h1>
+        {% if portfolio.professional_title %}
+        <div class="text-secondary fw-medium mb-2">{{ portfolio.professional_title }}</div>
+        {% endif %}
+        <div class="small text-muted d-flex flex-wrap gap-3">
+            {% if portfolio.email %}<span>{{ portfolio.email }}</span>{% endif %}
+            {% if portfolio.phone_number %}<span>{{ portfolio.phone_number }}</span>{% endif %}
+            {% if portfolio.location %}<span>{{ portfolio.location }}</span>{% endif %}
+            {% if portfolio.github_url %}<a href="{{ portfolio.github_url }}" target="_blank">GitHub</a>{% endif %}
+            {% if portfolio.linkedin_url %}<a href="{{ portfolio.linkedin_url }}" target="_blank">LinkedIn</a>{% endif %}
+        </div>
+    </div>
+
+    {% if included.summary %}
+        {% with summary=resume.custom_summary|default:portfolio.biography %}
+        {% if summary %}
+        <section class="mb-4">
+            <h2 class="h6 fw-bold text-uppercase border-bottom pb-1" style="color: {{ resume.accent_color }};">Professional Summary</h2>
+            <p class="small mb-0" style="white-space: pre-line;">{{ summary }}</p>
+        </section>
+        {% endif %}
+        {% endwith %}
+    {% endif %}
+
+    {% if included.skills and skills %}
+    <section class="mb-4">
+        <h2 class="h6 fw-bold text-uppercase border-bottom pb-1" style="color: {{ resume.accent_color }};">Skills</h2>
+        <div class="small">
+            {% for sk in skills %}<span class="badge bg-light text-dark border me-1 mb-1">{{ sk.name }} ({{ sk.proficiency }}%)</span>{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if included.experience and experiences %}
+    <section class="mb-4">
+        <h2 class="h6 fw-bold text-uppercase border-bottom pb-1" style="color: {{ resume.accent_color }};">Experience</h2>
+        {% for exp in experiences %}
+        <div class="mb-2">
+            <div class="d-flex justify-content-between small fw-bold">
+                <span>{{ exp.job_title }} &mdash; {{ exp.company_name }}</span>
+                <span class="text-muted">{{ exp.start_date }} &ndash; {% if exp.currently_working %}Present{% else %}{{ exp.end_date }}{% endif %}</span>
+            </div>
+            {% if exp.description %}<p class="small text-secondary mb-0">{{ exp.description }}</p>{% endif %}
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if included.projects and projects %}
+    <section class="mb-4">
+        <h2 class="h6 fw-bold text-uppercase border-bottom pb-1" style="color: {{ resume.accent_color }};">Projects</h2>
+        {% for proj in projects %}
+        <div class="mb-2">
+            <div class="small fw-bold">{{ proj.title }} {% if proj.technologies_used %}<span class="text-muted fw-normal">({{ proj.technologies_used }})</span>{% endif %}</div>
+            <p class="small text-secondary mb-0">{{ proj.description }}</p>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if included.education and educations %}
+    <section class="mb-4">
+        <h2 class="h6 fw-bold text-uppercase border-bottom pb-1" style="color: {{ resume.accent_color }};">Education</h2>
+        {% for edu in educations %}
+        <div class="mb-2 small">
+            <div class="d-flex justify-content-between fw-bold">
+                <span>{{ edu.degree }}{% if edu.department %} ({{ edu.department }}){% endif %}</span>
+                <span class="text-muted">{{ edu.start_year }} &ndash; {{ edu.end_year|default:'Present' }}</span>
+            </div>
+            <div>{{ edu.institution_name }}{% if edu.grade_or_cgpa %} &middot; {{ edu.grade_or_cgpa }}{% endif %}</div>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if included.certifications and certifications %}
+    <section class="mb-4">
+        <h2 class="h6 fw-bold text-uppercase border-bottom pb-1" style="color: {{ resume.accent_color }};">Certifications</h2>
+        {% for cert in certifications %}
+        <div class="small mb-1"><strong>{{ cert.certificate_name }}</strong> &mdash; {{ cert.issuing_organization }}</div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if included.achievements and achievements %}
+    <section class="mb-0">
+        <h2 class="h6 fw-bold text-uppercase border-bottom pb-1" style="color: {{ resume.accent_color }};">Achievements</h2>
+        {% for ach in achievements %}
+        <div class="small mb-1"><strong>{{ ach.title }}</strong>{% if ach.description %}: {{ ach.description }}{% endif %}</div>
+        {% endfor %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

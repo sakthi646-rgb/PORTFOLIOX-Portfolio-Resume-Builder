@@ -1,0 +1,271 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Hero Welcome Section: Clear Left Copy + Glossy Blood-Red Liquid 3D Ribbon Right -->
+<div class="px-dash-hero p-4 p-lg-5 mb-4 px-hero-reveal">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+            <span class="px-glass-pill mb-3">
+                <i data-lucide="flame"></i> Blood Black Studio
+            </span>
+            <h2 class="display-6 fw-bold mb-2">
+                Welcome back, <span class="px-crimson-text">{{ user.username }}</span>
+            </h2>
+            <p class="fs-5 px-muted mb-4">Build your next portfolio.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'builder:portfolio_create' %}" class="btn btn-px-primary px-magnetic px-4 py-2 d-inline-flex align-items-center gap-2">
+                    <i data-lucide="plus-circle"></i> Create Portfolio
+                </a>
+                <a href="{% url 'builder:resume_create' %}" class="btn btn-px-outline px-magnetic px-4 py-2 d-inline-flex align-items-center gap-2">
+                    <i data-lucide="file-text"></i> Build Resume
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="px-liquid-stage">
+                <canvas id="pxDashboardLiquidCanvas" data-blood-liquid-canvas aria-label="Animated 3D Blood Red Liquid Ribbon"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Statistics Cards (Actual MySQL Database Counts) -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3 px-hero-reveal">
+        <div class="px-card px-card-hover p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small px-muted">Total Portfolios</span>
+                <span class="px-stat-icon"><i data-lucide="layers"></i></span>
+            </div>
+            <div class="h2 fw-bold mb-0 text-white" data-countup="{{ total_portfolios }}">{{ total_portfolios }}</div>
+            <div class="small px-muted mt-1">{{ published_portfolios }} published</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 px-hero-reveal">
+        <div class="px-card px-card-hover p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small px-muted">Portfolio Views</span>
+                <span class="px-stat-icon"><i data-lucide="eye"></i></span>
+            </div>
+            <div class="h2 fw-bold mb-0 text-white" data-countup="{{ total_views }}">{{ total_views }}</div>
+            <div class="small px-muted mt-1">Owner previews excluded</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 px-hero-reveal">
+        <div class="px-card px-card-hover p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small px-muted">Resume Downloads</span>
+                <span class="px-stat-icon"><i data-lucide="download"></i></span>
+            </div>
+            <div class="h2 fw-bold mb-0 text-white" data-countup="{{ resume_downloads }}">{{ resume_downloads }}</div>
+            <div class="small px-muted mt-1">{{ resumes_count }} saved resume{{ resumes_count|pluralize }}</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 px-hero-reveal">
+        <div class="px-card px-card-hover p-3 h-100 d-flex align-items-center justify-content-between gap-2">
+            <div>
+                <div class="small px-muted mb-1">Profile Completion</div>
+                <div class="h2 fw-bold mb-0 text-white" data-countup="{{ profile_completion }}" data-countup-suffix="%">{{ profile_completion }}%</div>
+                <div class="small px-muted mt-1">{% if unread_messages %}{{ unread_messages }} unread msg{{ unread_messages|pluralize }}{% else %}Real-time DB status{% endif %}</div>
+            </div>
+            <div class="px-circle-progress" data-progress="{{ profile_completion }}" aria-label="Profile completion {{ profile_completion }} percent">
+                <svg viewBox="0 0 66 66">
+                    <defs>
+                        <linearGradient id="pxBloodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FF1428"></stop>
+                            <stop offset="100%" stop-color="#660000"></stop>
+                        </linearGradient>
+                    </defs>
+                    <circle class="px-circle-track" cx="33" cy="33" r="27"></circle>
+                    <circle class="px-circle-fill" cx="33" cy="33" r="27" stroke-dasharray="169.65" stroke-dashoffset="169.65"></circle>
+                </svg>
+                <span class="px-circle-label">{{ profile_completion }}%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Portfolios or Quick Launch -->
+{% if recent_portfolios %}
+<div class="px-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="h6 fw-bold mb-0">My Recent Portfolios</h3>
+            <span class="small px-muted">Switch templates anytime without losing saved data</span>
+        </div>
+        <a href="{% url 'builder:portfolio_list' %}" class="small d-inline-flex align-items-center gap-1">
+            Manage All <i data-lucide="arrow-right"></i>
+        </a>
+    </div>
+    <div class="row g-3">
+        {% for p in recent_portfolios %}
+        <div class="col-md-6 col-xl-4">
+            <div class="px-card px-card-hover overflow-hidden h-100 d-flex flex-column" style="background: #0D0D0D;">
+                <div class="p-3" style="background: linear-gradient(135deg, rgba(176,0,0,0.22), #080808 75%); border-bottom: 1px solid var(--px-border);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary" style="font-size: 0.68rem;">
+                            {{ p.selected_template.name|default:'Minimal Professional' }}
+                        </span>
+                        {% if p.is_published %}
+                            <span class="badge bg-success bg-opacity-25 text-success">Published</span>
+                        {% else %}
+                            <span class="badge bg-secondary bg-opacity-50">Draft</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="px-avatar-chip" style="width: 34px; height: 34px;">{{ p.full_name|slice:":1"|upper }}</div>
+                        <div class="min-w-0">
+                            <div class="fw-bold small text-truncate">{{ p.portfolio_title }}</div>
+                            <div class="px-muted text-truncate" style="font-size: 0.74rem;">{{ p.full_name }}{% if p.professional_title %} &middot; {{ p.professional_title }}{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="px-muted px-mono text-truncate">/p/{{ p.slug }}/</span>
+                        <span class="fw-semibold">{{ p.completion_percentage }}%</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 5px; background: #1c1c1c;">
+                        <div class="progress-bar" style="width: {{ p.completion_percentage }}%;"></div>
+                    </div>
+                    <div class="d-flex gap-2 mt-auto">
+                        <a href="{% url 'builder:portfolio_editor' p.pk %}" class="btn btn-sm btn-px-primary flex-grow-1">Live Edit</a>
+                        <a href="{% url 'builder:portfolio_wizard' p.pk p.current_step %}" class="btn btn-sm btn-px-outline">Wizard</a>
+                        <a href="{% url 'builder:portfolio_preview' p.pk %}" class="btn btn-sm btn-px-outline" title="Preview"><i data-lucide="eye"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Visitor Chart + Recent Activity -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="px-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h3 class="h6 fw-bold mb-0">Portfolio Views (Last 14 Days)</h3>
+                    <span class="small px-muted">Real visitor events from MySQL</span>
+                </div>
+                <a href="{% url 'builder:analytics_dashboard' %}" class="small d-inline-flex align-items-center gap-1">
+                    Full Analytics <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+            <div style="height: 250px;">
+                <canvas id="dashboardViewsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="px-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3">Recent Activity</h3>
+            {% if recent_activity %}
+            <div class="d-flex flex-column gap-3">
+                {% for act in recent_activity %}
+                <a href="{{ act.url }}" class="d-flex align-items-start gap-3 text-decoration-none">
+                    <span class="px-stat-icon" style="width:36px;height:36px;flex-shrink:0;">
+                        <i class="bi {{ act.icon }}"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="small fw-semibold text-truncate" style="color: var(--px-text);">{{ act.title }}</div>
+                        <div class="small px-muted text-truncate">{{ act.subtitle }} &middot; {{ act.timestamp|timesince }} ago</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="small px-muted mb-0">No activity recorded yet. Create a portfolio or preview a 3D template below to get started.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Featured Blood Black 3D Templates -->
+<div class="px-card p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="h6 fw-bold mb-0">Featured 3D Portfolio Worlds</h3>
+            <span class="small px-muted">Click Preview for live 3D sample data or Use Template to populate from your profile</span>
+        </div>
+        <a href="{% url 'builder:template_gallery' %}" class="small d-inline-flex align-items-center gap-1">
+            View All 14 <i data-lucide="arrow-right"></i>
+        </a>
+    </div>
+    <div class="row g-3">
+        {% for tpl in recommended_3d_templates %}
+        <div class="col-md-6 col-xl-3 px-tpl-card">
+            <div class="px-card px-tpl-card-inner overflow-hidden h-100 d-flex flex-column" style="background: #0D0D0D;">
+                {% include 'builder/partials/template_thumbnail.html' with tpl=tpl %}
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h4 class="h6 fw-bold mb-0">{{ tpl.name }}</h4>
+                        <span class="badge bg-primary" style="font-size: 0.65rem;">{{ tpl.category }}</span>
+                    </div>
+                    <p class="small px-muted flex-grow-1 mb-3" style="font-size: 0.78rem;">{{ tpl.description|truncatechars:85 }}</p>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'builder:template_preview' tpl.identifier %}" class="btn btn-sm btn-px-outline flex-grow-1">Preview</a>
+                        <a href="{% url 'builder:use_template' tpl.identifier %}" class="btn btn-sm btn-px-primary flex-grow-1">Use</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    document.querySelectorAll('.px-circle-progress').forEach((ring) => {
+        const pct = Math.max(0, Math.min(100, parseFloat(ring.getAttribute('data-progress') || '0')));
+        const fill = ring.querySelector('.px-circle-fill');
+        if (fill) {
+            const circumference = 2 * Math.PI * 27;
+            setTimeout(() => {
+                fill.style.strokeDashoffset = (circumference * (1 - pct / 100)).toFixed(2);
+            }, 120);
+        }
+    });
+
+    const ctx = document.getElementById('dashboardViewsChart');
+    if (!ctx) return;
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels_json|safe }},
+            datasets: [{
+                label: 'Views',
+                data: {{ chart_values_json|safe }},
+                borderColor: '#FF1428',
+                backgroundColor: 'rgba(176, 0, 0, 0.18)',
+                tension: 0.35,
+                fill: true,
+                pointRadius: 3,
+                pointBackgroundColor: '#FF1428'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#A3A3A3' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { beginAtZero: true, ticks: { precision: 0, color: '#A3A3A3' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+            }
+        }
+    });
+})();
+</script>
+{% endblock %}

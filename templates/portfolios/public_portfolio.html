@@ -1,0 +1,183 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ portfolio.full_name }}{% if portfolio.professional_title %} — {{ portfolio.professional_title }}{% endif %} | {{ BRAND_NAME }}</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23020202'/%3E%3Cpath d='M8 8l16 16M24 8L8 24' stroke='%23FF1525' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <meta name="description" content="{{ portfolio.biography|default:portfolio.portfolio_title|truncatechars:155 }}">
+    <meta property="og:title" content="{{ portfolio.full_name }} — {{ portfolio.portfolio_title }}">
+    <meta property="og:description" content="{{ portfolio.biography|default:portfolio.professional_title|truncatechars:155 }}">
+    <meta property="og:type" content="profile">
+    {% if portfolio.profile_picture %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ portfolio.profile_picture.url }}">
+    {% endif %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/portfolio_templates.css' %}" rel="stylesheet">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "{% static 'vendor/three/three.module.min.js' %}",
+            "three/addons/": "{% static 'vendor/three/jsm/' %}"
+        }
+    }
+    </script>
+</head>
+<body class="m-0 p-0" data-static-url="{% static '' %}">
+    {% if is_preview %}
+    <div id="pxPreviewToolbar" class="px-preview-toolbar sticky-top py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge" style="background: #B00000; color: #FFFFFF;">
+                {% if template_meta.is_3d %}Interactive 3D{% else %}Preview Mode{% endif %}
+            </span>
+            {% if is_sample_preview %}
+                <span><strong>{{ template_meta.name }}</strong> <span class="text-secondary d-none d-md-inline">&middot; Sample: Sakthi (Student Developer)</span></span>
+            {% else %}
+                <span><strong>{{ portfolio.portfolio_title }}</strong> <span class="text-secondary">(owner preview)</span></span>
+            {% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            {% if is_sample_preview %}
+            <div class="btn-group btn-group-sm" role="group" aria-label="Preview Device">
+                <button type="button" class="btn btn-outline-light active" data-sample-viewport="desktop" title="Desktop view">
+                    <i class="bi bi-laptop"></i> <span class="d-none d-xl-inline">Desktop</span>
+                </button>
+                <button type="button" class="btn btn-outline-light" data-sample-viewport="tablet" title="Tablet view">
+                    <i class="bi bi-tablet"></i> <span class="d-none d-xl-inline">Tablet</span>
+                </button>
+                <button type="button" class="btn btn-outline-light" data-sample-viewport="mobile" title="Mobile view">
+                    <i class="bi bi-phone"></i> <span class="d-none d-xl-inline">Mobile</span>
+                </button>
+            </div>
+            <button type="button" id="pxSampleFullscreenBtn" class="btn btn-sm btn-outline-light" title="Full-screen preview">
+                <i class="bi bi-fullscreen"></i>
+            </button>
+
+            <div class="btn-group btn-group-sm">
+                <a href="{% url 'builder:template_preview' prev_template.identifier %}" class="btn btn-outline-light" title="Previous: {{ prev_template.name }}">
+                    <i class="bi bi-chevron-left"></i> Prev
+                </a>
+                <a href="{% url 'builder:template_preview' next_template.identifier %}" class="btn btn-outline-light" title="Next: {{ next_template.name }}">
+                    Next <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+
+            <a href="{% url 'builder:template_gallery' %}" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-grid"></i> Back to gallery
+            </a>
+            <a href="{% url 'builder:use_template' template_id %}" class="btn btn-sm fw-semibold text-white" style="background: linear-gradient(135deg, #FF1428, #B00000); border: 1px solid #FF1428;">
+                <i class="bi bi-check2-circle"></i> Use Template
+            </a>
+            {% else %}
+                <a href="{% url 'builder:portfolio_editor' portfolio.pk %}" class="btn btn-sm btn-outline-light">Back to Editor</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div id="pxSampleStage" class="px-sample-stage">
+        <div id="pxSampleFrame" class="px-sample-frame viewport-desktop">
+            {% include 'portfolios/portfolio_render_fragment.html' %}
+
+            <footer class="py-3 px-3 text-center small border-top" style="background: #030303; color: #A3A3A3; border-color: #292929 !important;">
+                <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span>&copy; {{ portfolio.full_name }}</span>
+                    {% if not is_sample_preview and portfolio.is_published %}
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-light" data-copy-link="{{ request.build_absolute_uri }}">
+                            <i class="bi bi-link-45deg"></i> Copy Share Link
+                        </button>
+                        <a class="btn btn-sm btn-outline-light" target="_blank" rel="noopener noreferrer"
+                           href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri|urlencode }}">
+                            <i class="bi bi-linkedin"></i> Share
+                        </a>
+                    </div>
+                    {% endif %}
+                    <span>Built with <strong style="color:#FF1428;">{{ BRAND_NAME }}</strong></span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'vendor/lucide/lucide.min.js' %}"></script>
+    <script src="{% static 'vendor/gsap/gsap.min.js' %}"></script>
+    <script src="{% static 'vendor/gsap/ScrollTrigger.min.js' %}"></script>
+    <script type="module" src="{% static 'js/portfolio_3d_scenes.js' %}"></script>
+    <script>
+        if (window.lucide) window.lucide.createIcons();
+
+        document.querySelectorAll('[data-copy-link]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const url = btn.getAttribute('data-copy-link');
+                try {
+                    await navigator.clipboard.writeText(url);
+                    btn.innerHTML = '<i class="bi bi-check2"></i> Link Copied';
+                } catch (e) {
+                    window.prompt('Copy link:', url);
+                }
+            });
+        });
+
+        const frame = document.getElementById('pxSampleFrame');
+        const stage = document.getElementById('pxSampleStage');
+        const setSampleViewport = (mode) => {
+            document.querySelectorAll('[data-sample-viewport]').forEach((b) => {
+                b.classList.toggle('active', b.getAttribute('data-sample-viewport') === mode);
+            });
+            if (frame) {
+                frame.classList.remove('viewport-desktop', 'viewport-tablet', 'viewport-mobile');
+                frame.classList.add('viewport-' + mode);
+                setTimeout(() => window.dispatchEvent(new Event('resize')), 260);
+            }
+        };
+
+        document.querySelectorAll('[data-sample-viewport]').forEach((btn) => {
+            btn.addEventListener('click', () => setSampleViewport(btn.getAttribute('data-sample-viewport')));
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        const initDev = params.get('device');
+        if (initDev && ['desktop', 'tablet', 'mobile'].includes(initDev)) {
+            setSampleViewport(initDev);
+        }
+
+        const fsBtn = document.getElementById('pxSampleFullscreenBtn');
+        if (fsBtn && stage) {
+            if (params.get('fullscreen') === '1') {
+                stage.classList.add('fullscreen');
+            }
+            fsBtn.addEventListener('click', async () => {
+                try {
+                    if (!document.fullscreenElement) {
+                        await document.documentElement.requestFullscreen();
+                        fsBtn.innerHTML = '<i class="bi bi-fullscreen-exit"></i>';
+                    } else {
+                        await document.exitFullscreen();
+                        fsBtn.innerHTML = '<i class="bi bi-fullscreen"></i>';
+                    }
+                } catch (e) {
+                    stage.classList.toggle('fullscreen');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

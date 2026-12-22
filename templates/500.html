@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Server Error — {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+    <div class="px-card p-5 text-center" style="max-width: 520px;">
+        <div class="display-2 fw-bold mb-2" style="color: var(--blood-bright);">500</div>
+        <h1 class="h4 fw-bold mb-2">Internal Server Error</h1>
+        <p class="small px-muted mb-4">Something unexpected occurred while processing your request. Please try again shortly.</p>
+        <a href="/" class="btn btn-px-primary">Return Home</a>
+    </div>
+</div>
+{% endblock %}

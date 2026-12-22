@@ -1,0 +1,107 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}Projects{% endblock %}
+
+{% block content %}
+{% include 'builder/partials/portfolio_selector.html' %}
+
+{% if portfolio %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="px-card p-4">
+            <h2 class="h5 fw-bold mb-3">{% if edit_instance %}Edit Project{% else %}Add Project{% endif %}</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="portfolio_id" value="{{ portfolio.pk }}">
+                {% if edit_instance %}<input type="hidden" name="edit_id" value="{{ edit_instance.pk }}">{% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label">Project Title</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    {{ form.description }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Project Thumbnail (JPG/PNG/WEBP)</label>
+                    <input type="file" name="image" accept="image/*" class="form-control" data-image-preview="#projImgPreview">
+                    <img id="projImgPreview" src="{% if edit_instance and edit_instance.image %}{{ edit_instance.image.url }}{% endif %}" class="mt-2 rounded {% if not edit_instance or not edit_instance.image %}d-none{% endif %}" style="max-height: 120px;" alt="Project Preview">
+                    {% if form.image.errors %}<div class="text-danger small">{{ form.image.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Technologies Used (comma-separated)</label>
+                    {{ form.technologies_used }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">GitHub Repository URL</label>
+                    {{ form.github_url }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Live Demo URL</label>
+                    {{ form.live_demo_url }}
+                </div>
+                <div class="row g-2 mb-3 align-items-center">
+                    <div class="col-6 form-check ms-2">
+                        {{ form.is_featured }} <label class="form-check-label">Featured Project</label>
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label small mb-1">Display Order</label>
+                        {{ form.display_order }}
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-px-primary flex-grow-1">{% if edit_instance %}Update{% else %}Add Project{% endif %}</button>
+                    {% if edit_instance %}<a href="{% url 'builder:project_manage' %}?portfolio={{ portfolio.pk }}" class="btn btn-px-outline">Cancel</a>{% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="px-card p-4">
+            <h2 class="h5 fw-bold mb-3">Projects ({{ items|length }})</h2>
+            {% if items %}
+            <div class="row g-3">
+                {% for proj in items %}
+                <div class="col-md-6">
+                    <div class="p-3 rounded border h-100 d-flex flex-column" style="border-color: var(--px-border) !important;">
+                        {% if proj.image %}
+                        <img src="{{ proj.image.url }}" alt="{{ proj.title }}" class="rounded mb-2" style="width:100%;height:140px;object-fit:cover;">
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <strong>{{ proj.title }}</strong>
+                            {% if proj.is_featured %}<span class="badge bg-primary">Featured</span>{% endif %}
+                        </div>
+                        <p class="small px-muted flex-grow-1 mb-2">{{ proj.description|truncatechars:120 }}</p>
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            {% for t in proj.tech_list %}<span class="badge bg-secondary">{{ t }}</span>{% endfor %}
+                        </div>
+                        <div class="d-flex gap-2 mt-auto">
+                            <a href="{% url 'builder:project_manage' %}?portfolio={{ portfolio.pk }}&edit={{ proj.pk }}" class="btn btn-sm btn-px-outline">Edit</a>
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="portfolio_id" value="{{ portfolio.pk }}">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="item_id" value="{{ proj.pk }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="small px-muted mb-0">No projects added yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="px-card p-5 text-center">
+    <h2 class="h5 fw-bold">No Portfolio Selected</h2>
+    <a href="{% url 'builder:portfolio_create' %}" class="btn btn-px-primary mt-2">Create Portfolio</a>
+</div>
+{% endif %}
+{% endblock %}

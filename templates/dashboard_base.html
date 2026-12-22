@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body_layout %}
+<div class="px-app-shell">
+    <div id="pxSidebarBackdrop" class="px-sidebar-backdrop"></div>
+
+    <aside id="pxSidebar" class="px-sidebar" aria-label="Sidebar Navigation">
+        <div class="d-flex align-items-center justify-content-between px-3" style="height: 64px; border-bottom: 1px solid var(--px-border);">
+            <a href="{% url 'builder:dashboard' %}" class="text-decoration-none">
+                {% include 'partials/logo.html' %}
+            </a>
+            <button type="button" id="pxSidebarToggle" class="btn btn-sm btn-px-outline d-none d-lg-inline-flex" title="Collapse sidebar" aria-label="Collapse sidebar">
+                <i data-lucide="panel-left-close"></i>
+            </button>
+        </div>
+
+        <nav class="px-sidebar-nav">
+            <a href="{% url 'builder:dashboard' %}" class="px-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i data-lucide="layout-dashboard"></i><span class="px-nav-label">Dashboard</span>
+            </a>
+            <a href="{% url 'builder:portfolio_list' %}" class="px-nav-link {% if request.resolver_match.url_name == 'portfolio_list' %}active{% endif %}">
+                <i data-lucide="layers"></i><span class="px-nav-label">My Portfolios</span>
+            </a>
+            <a href="{% url 'builder:portfolio_create' %}" class="px-nav-link {% if request.resolver_match.url_name == 'portfolio_create' %}active{% endif %}">
+                <i data-lucide="plus-circle"></i><span class="px-nav-label">Create Portfolio</span>
+            </a>
+            <a href="{% url 'builder:template_gallery' %}" class="px-nav-link {% if request.resolver_match.url_name == 'template_gallery' %}active{% endif %}">
+                <i data-lucide="sparkles"></i><span class="px-nav-label">Templates</span>
+            </a>
+            <a href="{% url 'builder:resume_list' %}" class="px-nav-link {% if 'resume' in request.resolver_match.url_name %}active{% endif %}">
+                <i data-lucide="file-text"></i><span class="px-nav-label">Resume Builder</span>
+            </a>
+
+            <div class="px-sidebar-sep"></div>
+
+            <a href="{% url 'builder:personal_info_manage' %}" class="px-nav-link {% if request.resolver_match.url_name == 'personal_info_manage' %}active{% endif %}">
+                <i data-lucide="user"></i><span class="px-nav-label">Personal Information</span>
+            </a>
+            <a href="{% url 'builder:skill_manage' %}" class="px-nav-link {% if request.resolver_match.url_name == 'skill_manage' %}active{% endif %}">
+                <i data-lucide="zap"></i><span class="px-nav-label">Skills</span>
+            </a>
+            <a href="{% url 'builder:education_manage' %}" class="px-nav-link {% if request.resolver_match.url_name == 'education_manage' %}active{% endif %}">
+                <i data-lucide="graduation-cap"></i><span class="px-nav-label">Education</span>
+            </a>
+            <a href="{% url 'builder:experience_manage' %}" class="px-nav-link {% if request.resolver_match.url_name == 'experience_manage' %}active{% endif %}">
+                <i data-lucide="briefcase"></i><span class="px-nav-label">Experience</span>
+            </a>
+            <a href="{% url 'builder:project_manage' %}" class="px-nav-link {% if request.resolver_match.url_name == 'project_manage' %}active{% endif %}">
+                <i data-lucide="folder-git-2"></i><span class="px-nav-label">Projects</span>
+            </a>
+            <a href="{% url 'builder:certification_manage' %}" class="px-nav-link {% if request.resolver_match.url_name == 'certification_manage' %}active{% endif %}">
+                <i data-lucide="award"></i><span class="px-nav-label">Certifications</span>
+            </a>
+            <a href="{% url 'builder:achievement_manage' %}" class="px-nav-link {% if request.resolver_match.url_name == 'achievement_manage' %}active{% endif %}">
+                <i data-lucide="trophy"></i><span class="px-nav-label">Achievements</span>
+            </a>
+
+            <div class="px-sidebar-sep"></div>
+
+            <a href="{% url 'builder:analytics_dashboard' %}" class="px-nav-link {% if request.resolver_match.url_name == 'analytics_dashboard' %}active{% endif %}">
+                <i data-lucide="bar-chart-3"></i><span class="px-nav-label">Analytics</span>
+            </a>
+            <a href="{% url 'builder:message_list' %}" class="px-nav-link {% if request.resolver_match.url_name == 'message_list' %}active{% endif %}">
+                <i data-lucide="mail"></i>
+                <span class="px-nav-label d-flex align-items-center justify-content-between w-100">
+                    <span>Messages</span>
+                    {% if unread_messages_count %}
+                    <span class="badge rounded-pill bg-primary">{{ unread_messages_count }}</span>
+                    {% endif %}
+                </span>
+            </a>
+            <a href="{% url 'builder:account_settings' %}" class="px-nav-link {% if request.resolver_match.url_name == 'account_settings' %}active{% endif %}">
+                <i data-lucide="settings"></i><span class="px-nav-label">Settings</span>
+            </a>
+            <form method="post" action="{% url 'builder:logout' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="px-nav-link w-100 border-0 bg-transparent text-start">
+                    <i data-lucide="log-out"></i><span class="px-nav-label">Logout</span>
+                </button>
+            </form>
+        </nav>
+
+        <div class="px-sidebar-profile">
+            <a href="{% url 'builder:account_settings' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+                <div class="px-avatar-chip">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+                <div class="px-profile-meta min-w-0 flex-grow-1">
+                    <div class="small fw-semibold text-truncate" style="color: var(--px-text);">
+                        {{ user.get_full_name|default:user.username }}
+                    </div>
+                    <div class="text-truncate" style="font-size: 0.72rem; color: var(--px-text-muted);">
+                        {{ user.email|default:user.username }}
+                    </div>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <div class="px-main-area">
+        <header class="px-topbar">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <button type="button" id="pxMobileMenuToggle" class="btn btn-sm btn-px-outline d-lg-none" aria-label="Open navigation">
+                    <i data-lucide="menu"></i>
+                </button>
+                <h1 class="h6 mb-0 fw-semibold text-truncate">{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" data-cursor-toggle class="btn btn-sm btn-px-outline d-none d-md-inline-flex align-items-center gap-1" title="Toggle custom blood-red cursor">
+                    <i data-lucide="mouse-pointer-2"></i> <span data-cursor-label class="small">Cursor: On</span>
+                </button>
+                <a href="{% url 'builder:landing' %}" class="btn btn-sm btn-px-outline d-none d-sm-inline-flex" title="View Homepage" aria-label="View Homepage">
+                    <i data-lucide="home"></i>
+                </a>
+                <button type="button" data-theme-toggle class="btn btn-sm btn-px-outline" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
+                    <i data-theme-icon class="bi bi-sun"></i>
+                </button>
+                <a href="{% url 'builder:portfolio_create' %}" class="btn btn-sm btn-px-primary px-magnetic d-inline-flex align-items-center gap-1">
+                    <i data-lucide="plus"></i> <span class="d-none d-sm-inline">Create Portfolio</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="px-content">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

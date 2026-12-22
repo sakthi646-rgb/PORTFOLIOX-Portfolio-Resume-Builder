@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+
+{% block title %}Template Gallery — {{ BRAND_NAME }}{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg sticky-top px-navbar">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'builder:landing' %}">{% include 'partials/logo.html' %}</a>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" data-theme-toggle class="btn btn-sm btn-px-outline" aria-label="Toggle theme">
+                <i data-theme-icon class="bi bi-sun"></i>
+            </button>
+            {% if user.is_authenticated %}
+                <a href="{% url 'builder:dashboard' %}" class="btn btn-sm btn-px-primary px-magnetic d-inline-flex align-items-center gap-1">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'builder:login' %}" class="btn btn-sm btn-px-outline">Login</a>
+                <a href="{% url 'builder:register' %}" class="btn btn-sm btn-px-primary">Get Started</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-4 px-hero-reveal">
+        <span class="px-glass-pill mb-2"><i data-lucide="flame"></i> 14 Portfolio Themes + 4 ATS Resumes</span>
+        <h1 class="fw-bold display-6 mb-2">Portfolio &amp; 3D Template Gallery</h1>
+        <p class="px-muted mx-auto mb-0" style="max-width: 680px;">
+            Explore 8 Blood Black interactive 3D worlds and 6 classic portfolio themes. Preview sample data live or activate any template without losing your database records.
+        </p>
+    </div>
+
+    <!-- Filter Tabs, Search & Sorting Toolbar -->
+    <div class="px-card p-3 mb-4">
+        <div class="d-flex flex-wrap gap-2 mb-3" id="pxGalleryTabs" role="tablist">
+            <button type="button" class="btn btn-sm btn-px-outline active" data-filter-tab="all">All Templates</button>
+            <button type="button" class="btn btn-sm btn-px-outline" data-filter-tab="3d-interactive">3D Interactive</button>
+            <button type="button" class="btn btn-sm btn-px-outline" data-filter-tab="developer">Developer</button>
+            <button type="button" class="btn btn-sm btn-px-outline" data-filter-tab="ai-data-science">AI &amp; Data Science</button>
+            <button type="button" class="btn btn-sm btn-px-outline" data-filter-tab="creative">Creative</button>
+            <button type="button" class="btn btn-sm btn-px-outline" data-filter-tab="professional">Professional</button>
+            <button type="button" class="btn btn-sm btn-px-outline" data-filter-tab="minimal">Minimal</button>
+            <button type="button" class="btn btn-sm btn-px-outline" data-filter-tab="resume">Resume Templates</button>
+        </div>
+
+        <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-secondary">
+                        <i data-lucide="search"></i>
+                    </span>
+                    <input type="text" id="pxGallerySearch" class="form-control" placeholder="Search templates (e.g. Dark Magic, Neural Core, Liquid)...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select id="pxGallerySort" class="form-select form-select-sm" aria-label="Sort templates">
+                    <option value="recommended">Sort: Recommended (3D First)</option>
+                    <option value="name-asc">Sort: Name (A–Z)</option>
+                    <option value="name-desc">Sort: Name (Z–A)</option>
+                    <option value="favorites">Sort: Favorites First</option>
+                </select>
+            </div>
+            <div class="col-md-3 text-md-end small px-muted">
+                {% if user_portfolios %}
+                <select id="pxTargetPortfolio" class="form-select form-select-sm" title="Target portfolio for Use Template">
+                    {% for p in user_portfolios %}
+                    <option value="{{ p.pk }}">Apply to: {{ p.portfolio_title }}</option>
+                    {% endfor %}
+                </select>
+                {% else %}
+                <span id="pxGalleryCount">Showing {{ portfolio_templates|length }} templates</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 Columns Desktop / 2 Tablet / 1 Mobile -->
+    <div id="pxPortfolioGridWrap">
+        <div class="row g-4" id="pxTemplateGrid">
+            {% for tpl in portfolio_templates %}
+            <div class="col-12 col-md-6 col-lg-4 px-tpl-card px-gallery-item"
+                 data-identifier="{{ tpl.identifier }}"
+                 data-name="{{ tpl.name|lower }}"
+                 data-category="{{ tpl.category|lower }}"
+                 data-categories="{{ tpl.categories|join:',' }}"
+                 data-is-3d="{% if tpl.is_3d %}1{% else %}0{% endif %}"
+                 data-order="{{ forloop.counter }}"
+                 data-favorited="{% if tpl.identifier in favorite_identifiers %}1{% else %}0{% endif %}">
+                <div class="px-card px-tpl-card-inner overflow-hidden h-100 d-flex flex-column">
+                    {% include 'builder/partials/template_thumbnail.html' with tpl=tpl %}
+
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <h2 class="h5 fw-bold mb-1">{{ tpl.name }}</h2>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <span class="badge" style="background: rgba(255,255,255,0.08); color: var(--px-text-muted);">{{ tpl.category }}</span>
+                                    {% if tpl.is_3d %}
+                                    <span class="badge bg-primary">Interactive 3D</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <button type="button"
+                                    class="btn btn-sm btn-px-outline px-fav-btn {% if tpl.identifier in favorite_identifiers %}is-favorited{% endif %}"
+                                    data-fav-identifier="{{ tpl.identifier }}"
+                                    data-fav-url="{% url 'builder:api_template_favorite' tpl.identifier %}"
+                                    aria-label="Favorite {{ tpl.name }}"
+                                    title="Save to Favorites">
+                                <i data-lucide="heart"></i>
+                            </button>
+                        </div>
+
+                        <p class="small px-muted flex-grow-1 mb-3">{{ tpl.description }}</p>
+
+                        {% if tpl.features %}
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            {% for feat in tpl.features %}
+                            <span class="badge rounded-pill" style="background: rgba(176,0,0,0.16); color: var(--px-text-muted); border: 1px solid rgba(255,20,40,0.22); font-weight: 500;">{{ feat }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex flex-wrap gap-2 mt-auto">
+                            <a href="{% url 'builder:template_preview' tpl.identifier %}?device=desktop" class="btn btn-sm btn-px-outline flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1" title="Desktop Live Preview">
+                                <i data-lucide="monitor"></i> Preview
+                            </a>
+                            <a href="{% url 'builder:template_preview' tpl.identifier %}?device=mobile" class="btn btn-sm btn-px-outline" title="Mobile Live Preview" aria-label="Mobile Preview">
+                                <i data-lucide="smartphone"></i>
+                            </a>
+                            <a href="{% url 'builder:template_preview' tpl.identifier %}?fullscreen=1" class="btn btn-sm btn-px-outline" title="Fullscreen Live Preview" aria-label="Fullscreen Preview">
+                                <i data-lucide="maximize-2"></i>
+                            </a>
+                            <a href="{% url 'builder:use_template' tpl.identifier %}"
+                               data-use-template="{{ tpl.identifier }}"
+                               class="btn btn-sm btn-px-primary px-magnetic flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1">
+                                <i data-lucide="check"></i> Use Template
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div id="pxGalleryEmpty" class="px-card p-5 text-center d-none mt-3">
+            <h3 class="h5 fw-bold">No matching templates found</h3>
+            <p class="small px-muted mb-3">Try clearing your search filter or switching to All Templates.</p>
+            <button type="button" id="pxGalleryResetBtn" class="btn btn-sm btn-px-primary">Show All Templates</button>
+        </div>
+    </div>
+
+    <!-- Resume Templates Section -->
+    <div id="pxResumeGridWrap" class="mt-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h4 fw-bold mb-1">A4 Resume PDF Templates</h2>
+                <p class="small px-muted mb-0">Crisp white ATS-friendly PDF layouts generated by ReportLab directly from your database.</p>
+            </div>
+            <a href="{% if user.is_authenticated %}{% url 'builder:resume_create' %}{% else %}{% url 'builder:register' %}{% endif %}" class="btn btn-sm btn-px-primary">
+                Open Resume Builder
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for rtpl in resume_templates %}
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="px-card px-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="px-stat-icon"><i data-lucide="file-text"></i></span>
+                        {% if rtpl.recommended %}
+                        <span class="badge bg-primary">ATS Recommended</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="h6 fw-bold mb-2">{{ rtpl.name }}</h3>
+                    <p class="small px-muted flex-grow-1 mb-3">{{ rtpl.description }}</p>
+                    <a href="{% if user.is_authenticated %}{% url 'builder:resume_create' %}{% else %}{% url 'builder:register' %}{% endif %}" class="btn btn-sm btn-px-outline w-100">
+                        Use Resume Layout
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const grid = document.getElementById('pxTemplateGrid');
+    const portfolioWrap = document.getElementById('pxPortfolioGridWrap');
+    const resumeWrap = document.getElementById('pxResumeGridWrap');
+    const searchInput = document.getElementById('pxGallerySearch');
+    const sortSelect = document.getElementById('pxGallerySort');
+    const emptyState = document.getElementById('pxGalleryEmpty');
+    const countLabel = document.getElementById('pxGalleryCount');
+    const targetPortfolioSelect = document.getElementById('pxTargetPortfolio');
+    const csrfToken = '{{ csrf_token }}';
+    const isAuthenticated = {{ user.is_authenticated|yesno:"true,false" }};
+    const GUEST_FAVS_KEY = 'px-guest-favs';
+
+    let activeTab = 'all';
+
+    if (!isAuthenticated) {
+        try {
+            const savedFavs = JSON.parse(localStorage.getItem(GUEST_FAVS_KEY) || '[]');
+            document.querySelectorAll('.px-fav-btn').forEach((btn) => {
+                const id = btn.getAttribute('data-fav-identifier');
+                if (savedFavs.includes(id)) {
+                    btn.classList.add('is-favorited');
+                    const card = btn.closest('.px-gallery-item');
+                    if (card) card.setAttribute('data-favorited', '1');
+                }
+            });
+        } catch (e) {}
+    }
+
+    function updateUseTemplateLinks() {
+        if (!targetPortfolioSelect) return;
+        const pid = targetPortfolioSelect.value;
+        document.querySelectorAll('[data-use-template]').forEach((link) => {
+            const baseHref = link.getAttribute('href').split('?')[0];
+            link.setAttribute('href', `${baseHref}?portfolio=${encodeURIComponent(pid)}`);
+        });
+    }
+
+    if (targetPortfolioSelect) {
+        targetPortfolioSelect.addEventListener('change', updateUseTemplateLinks);
+        updateUseTemplateLinks();
+    }
+
+    function applyFilterAndSort() {
+        if (!grid) return;
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const sortBy = sortSelect ? sortSelect.value : 'recommended';
+
+        if (activeTab === 'resume') {
+            portfolioWrap.classList.add('d-none');
+            resumeWrap.classList.remove('d-none');
+            return;
+        }
+        portfolioWrap.classList.remove('d-none');
+        resumeWrap.classList.remove('d-none');
+
+        const cards = Array.from(grid.querySelectorAll('.px-gallery-item'));
+        cards.sort((a, b) => {
+            if (sortBy === 'name-asc') return a.dataset.name.localeCompare(b.dataset.name);
+            if (sortBy === 'name-desc') return b.dataset.name.localeCompare(a.dataset.name);
+            if (sortBy === 'favorites') {
+                const diff = parseInt(b.dataset.favorited, 10) - parseInt(a.dataset.favorited, 10);
+                if (diff !== 0) return diff;
+            }
+            return parseInt(a.dataset.order, 10) - parseInt(b.dataset.order, 10);
+        });
+
+        let visibleCount = 0;
+        cards.forEach((card) => {
+            grid.appendChild(card);
+            const cats = (card.dataset.categories || '').split(',');
+            const textMatch = !query || card.textContent.toLowerCase().includes(query);
+            const tabMatch = activeTab === 'all' || cats.includes(activeTab);
+            const visible = textMatch && tabMatch;
+            card.classList.toggle('d-none', !visible);
+            if (visible) visibleCount += 1;
+        });
+
+        if (emptyState) emptyState.classList.toggle('d-none', visibleCount > 0);
+        if (countLabel) countLabel.textContent = `Showing ${visibleCount} template${visibleCount === 1 ? '' : 's'}`;
+    }
+
+    document.querySelectorAll('[data-filter-tab]').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+            document.querySelectorAll('[data-filter-tab]').forEach((b) => b.classList.remove('active'));
+            tabBtn.classList.add('active');
+            activeTab = tabBtn.getAttribute('data-filter-tab');
+            applyFilterAndSort();
+        });
+    });
+
+    if (searchInput) searchInput.addEventListener('input', applyFilterAndSort);
+    if (sortSelect) sortSelect.addEventListener('change', applyFilterAndSort);
+
+    const resetBtn = document.getElementById('pxGalleryResetBtn');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            if (searchInput) searchInput.value = '';
+            activeTab = 'all';
+            document.querySelectorAll('[data-filter-tab]').forEach((b) => {
+                b.classList.toggle('active', b.getAttribute('data-filter-tab') === 'all');
+            });
+            applyFilterAndSort();
+        });
+    }
+
+    document.querySelectorAll('.px-fav-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const identifier = btn.getAttribute('data-fav-identifier');
+            const url = btn.getAttribute('data-fav-url');
+            const card = btn.closest('.px-gallery-item');
+
+            if (!isAuthenticated) {
+                let favs = [];
+                try { favs = JSON.parse(localStorage.getItem(GUEST_FAVS_KEY) || '[]'); } catch (e) {}
+                const exists = favs.includes(identifier);
+                favs = exists ? favs.filter((x) => x !== identifier) : [...favs, identifier];
+                localStorage.setItem(GUEST_FAVS_KEY, JSON.stringify(favs));
+                btn.classList.toggle('is-favorited', !exists);
+                if (card) card.setAttribute('data-favorited', !exists ? '1' : '0');
+                applyFilterAndSort();
+                return;
+            }
+
+            try {
+                const res = await fetch(url, { method: 'POST', headers: { 'X-CSRFToken': csrfToken } });
+                const data = await res.json();
+                if (res.ok && data.status === 'ok') {
+                    btn.classList.toggle('is-favorited', data.favorited);
+                    if (card) card.setAttribute('data-favorited', data.favorited ? '1' : '0');
+                    applyFilterAndSort();
+                }
+            } catch (e) {}
+        });
+    });
+})();
+</script>
+{% endblock %}

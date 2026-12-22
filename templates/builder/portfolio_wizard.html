@@ -1,0 +1,196 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block page_title %}Guided Portfolio Wizard — {{ portfolio.portfolio_title }}{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/portfolio_templates.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div>
+            <h2 class="h4 fw-bold mb-0">{{ portfolio.portfolio_title }}</h2>
+            <span class="small px-muted">Step {{ step }} of 8 &middot; Progress saved in MySQL</span>
+        </div>
+        <a href="{% url 'builder:portfolio_editor' portfolio.pk %}" class="btn btn-sm btn-px-outline">
+            <i class="bi bi-sliders"></i> Open Split-Screen Live Editor
+        </a>
+    </div>
+
+    <div class="progress mb-3" style="height: 8px;">
+        <div class="progress-bar" style="width: {{ progress_percent }}%; background: var(--px-primary);"></div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        {% for s_num, s_label in wizard_steps %}
+        <a href="{% url 'builder:portfolio_wizard' portfolio.pk s_num %}"
+           class="btn btn-sm {% if s_num == step %}btn-px-primary{% elif s_num in portfolio.completed_steps %}btn-outline-success{% else %}btn-px-outline{% endif %}">
+            {{ s_num }}. {{ s_label }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="px-card p-4">
+    {% if step == 1 %}
+        <h3 class="h5 fw-bold mb-3">Step 1: Personal Information</h3>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+                {% for field in form %}
+                <div class="col-md-6">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4 d-flex justify-content-end">
+                <button type="submit" class="btn btn-px-primary">Save &amp; Next <i class="bi bi-arrow-right"></i></button>
+            </div>
+        </form>
+
+    {% elif step == 2 or step == 3 or step == 4 or step == 5 %}
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <h3 class="h5 fw-bold mb-3">
+                    {% if step == 2 %}Step 2: Add Education
+                    {% elif step == 3 %}Step 3: Add Skill
+                    {% elif step == 4 %}Step 4: Add Experience
+                    {% elif step == 5 %}Step 5: Add Project
+                    {% endif %}
+                </h3>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-px-primary w-100">Add Entry</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="h6 fw-bold mb-0">Saved Entries ({{ items|length }})</h4>
+                    <form method="post" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="next_step">
+                        <button type="submit" class="btn btn-sm btn-px-primary">Continue to Step {{ step|add:1 }} <i class="bi bi-arrow-right"></i></button>
+                    </form>
+                </div>
+                {% if items %}
+                <div class="d-flex flex-column gap-2">
+                    {% for item in items %}
+                    <div class="p-3 rounded border" style="border-color: var(--px-border) !important;">
+                        <div class="fw-semibold">{{ item }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="small px-muted">No entries added yet. Add an entry on the left or continue to the next step.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    {% elif step == 6 %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="h5 fw-bold mb-0">Step 6: Certifications &amp; Achievements</h3>
+            <form method="post" class="m-0">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="next_step">
+                <button type="submit" class="btn btn-sm btn-px-primary">Continue to Step 7 <i class="bi bi-arrow-right"></i></button>
+            </form>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h4 class="h6 fw-bold mb-2">Add Certification</h4>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_cert">
+                    {{ cert_form.as_p }}
+                    <button type="submit" class="btn btn-sm btn-px-primary">Save Certification</button>
+                </form>
+                <div class="mt-3">
+                    {% for c in certifications %}<div class="small py-1 border-bottom">{{ c }}</div>{% endfor %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h4 class="h6 fw-bold mb-2">Add Achievement</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_ach">
+                    {{ ach_form.as_p }}
+                    <button type="submit" class="btn btn-sm btn-px-primary">Save Achievement</button>
+                </form>
+                <div class="mt-3">
+                    {% for a in achievements %}<div class="small py-1 border-bottom">{{ a }}</div>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+    {% elif step == 7 %}
+        <h3 class="h5 fw-bold mb-3">Step 7: Template &amp; Appearance</h3>
+        <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Portfolio Template</label>
+                    {{ form.selected_template }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Primary Color</label>
+                    {{ form.primary_color }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Secondary Color</label>
+                    {{ form.secondary_color }}
+                </div>
+                <div class="col-md-3 form-check ms-2">
+                    {{ form.show_email_public }} <label class="form-check-label">Show Email Publicly</label>
+                </div>
+                <div class="col-md-3 form-check">
+                    {{ form.show_phone_public }} <label class="form-check-label">Show Phone Publicly</label>
+                </div>
+                <div class="col-md-3 form-check">
+                    {{ form.allow_resume_download }} <label class="form-check-label">Allow Resume PDF</label>
+                </div>
+                <div class="col-md-3 form-check">
+                    {{ form.show_contact_form }} <label class="form-check-label">Show Contact Form</label>
+                </div>
+            </div>
+            <div class="mt-4 d-flex justify-content-end">
+                <button type="submit" class="btn btn-px-primary">Save &amp; Preview <i class="bi bi-arrow-right"></i></button>
+            </div>
+        </form>
+
+    {% elif step == 8 %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h3 class="h5 fw-bold mb-1">Step 8: Final Preview &amp; Publish</h3>
+                <p class="small px-muted mb-0">Review your portfolio before making your public URL live.</p>
+            </div>
+            <form method="post" class="d-flex gap-2">
+                {% csrf_token %}
+                <button type="submit" name="publish_action" value="save_draft" class="btn btn-px-outline">Save as Draft</button>
+                <button type="submit" name="publish_action" value="publish" class="btn btn-success text-white">
+                    <i class="bi bi-globe2"></i> Publish Portfolio
+                </button>
+            </form>
+        </div>
+        <div class="border rounded overflow-hidden">
+            {% include 'portfolios/portfolio_render_fragment.html' with portfolio=preview_ctx.portfolio template_id=preview_ctx.template_id template_meta=preview_ctx.template_meta skills=preview_ctx.skills educations=preview_ctx.educations experiences=preview_ctx.experiences projects=preview_ctx.projects certifications=preview_ctx.certifications achievements=preview_ctx.achievements sections=preview_ctx.sections is_preview=True %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if step == 8 %}
+<script type="module" src="{% static 'js/portfolio_3d_scenes.js' %}"></script>
+{% endif %}
+{% endblock %}

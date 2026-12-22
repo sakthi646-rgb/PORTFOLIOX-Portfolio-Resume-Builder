@@ -1,0 +1,112 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}My Portfolios{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">My Portfolios</h2>
+        <p class="px-muted small mb-0">Create, edit, duplicate, publish, or share your portfolios.</p>
+    </div>
+    <a href="{% url 'builder:portfolio_create' %}" class="btn btn-px-primary">
+        <i class="bi bi-plus-lg"></i> Create Portfolio
+    </a>
+</div>
+
+<form method="get" class="px-card p-3 mb-4 row g-2 align-items-center">
+    <div class="col-md-6">
+        <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Search by title, name, or role...">
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+            <option value="">All Statuses</option>
+            <option value="published" {% if status_filter == 'published' %}selected{% endif %}>Published</option>
+            <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Draft</option>
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-px-primary flex-grow-1">Filter</button>
+        <a href="{% url 'builder:portfolio_list' %}" class="btn btn-sm btn-px-outline">Reset</a>
+    </div>
+</form>
+
+{% if portfolios %}
+<div class="row g-4">
+    {% for p in portfolios %}
+    <div class="col-md-6 col-xl-4">
+        <div class="px-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <h3 class="h5 fw-bold mb-1">{{ p.portfolio_title }}</h3>
+                    <div class="small px-muted">{{ p.full_name }}{% if p.professional_title %} &middot; {{ p.professional_title }}{% endif %}</div>
+                </div>
+                {% if p.is_published %}
+                    <span class="badge bg-success">Published</span>
+                {% else %}
+                    <span class="badge bg-secondary">Draft</span>
+                {% endif %}
+            </div>
+
+            <div class="small px-muted mb-3">
+                <div><i class="bi bi-palette2"></i> {{ p.selected_template.name|default:'Minimal Professional' }}</div>
+                <div><i class="bi bi-link-45deg"></i> <code>/p/{{ p.slug }}/</code></div>
+                <div><i class="bi bi-clock"></i> Updated {{ p.updated_at|timesince }} ago</div>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="px-muted">Completion</span>
+                    <span>{{ p.completion_percentage }}%</span>
+                </div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar" style="width: {{ p.completion_percentage }}%; background: var(--px-primary);"></div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-auto">
+                <a href="{% url 'builder:portfolio_editor' p.pk %}" class="btn btn-sm btn-px-primary">
+                    <i class="bi bi-sliders"></i> Live Editor
+                </a>
+                <a href="{% url 'builder:portfolio_wizard' p.pk p.current_step %}" class="btn btn-sm btn-px-outline">
+                    <i class="bi bi-signpost"></i> Wizard
+                </a>
+                <a href="{% url 'builder:portfolio_preview' p.pk %}" class="btn btn-sm btn-px-outline">
+                    <i class="bi bi-eye"></i> Preview
+                </a>
+                {% if p.is_published %}
+                <a href="{% url 'builder:public_portfolio' p.slug %}" target="_blank" class="btn btn-sm btn-px-outline">
+                    <i class="bi bi-box-arrow-up-right"></i> Live
+                </a>
+                <button type="button" class="btn btn-sm btn-px-outline" data-copy-link="{{ request.scheme }}://{{ request.get_host }}{% url 'builder:public_portfolio' p.slug %}">
+                    <i class="bi bi-clipboard"></i> Copy Link
+                </button>
+                {% endif %}
+                <form method="post" action="{% url 'builder:portfolio_toggle_publish' p.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-px-outline">
+                        {% if p.is_published %}Unpublish{% else %}Publish{% endif %}
+                    </button>
+                </form>
+                <form method="post" action="{% url 'builder:portfolio_duplicate' p.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-px-outline">
+                        <i class="bi bi-copy"></i> Duplicate
+                    </button>
+                </form>
+                <a href="{% url 'builder:portfolio_delete' p.pk %}" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="px-card p-5 text-center">
+    <i class="bi bi-folder2-open fs-1 px-muted mb-2 d-block"></i>
+    <h3 class="h5 fw-bold">No Portfolios Found</h3>
+    <p class="small px-muted mb-3">Create a portfolio to start organizing your experience, skills, and projects.</p>
+    <a href="{% url 'builder:portfolio_create' %}" class="btn btn-px-primary">Create Portfolio</a>
+</div>
+{% endif %}
+{% endblock %}

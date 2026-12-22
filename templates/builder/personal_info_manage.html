@@ -1,0 +1,27 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}Personal Information{% endblock %}
+
+{% block content %}
+{% include 'builder/partials/portfolio_selector.html' %}
+
+<div class="px-card p-4">
+    <h2 class="h5 fw-bold mb-3">Personal Information &amp; Social Links</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="portfolio_id" value="{{ portfolio.pk }}">
+        <div class="row g-3">
+            {% for field in form %}
+            <div class="col-md-6">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="mt-4 d-flex justify-content-end">
+            <button type="submit" class="btn btn-px-primary">Save Personal Information</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

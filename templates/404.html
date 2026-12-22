@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}404 Not Found — {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+    <div class="px-card p-5 text-center" style="max-width: 520px;">
+        <div class="display-2 fw-bold mb-2" style="color: var(--blood-bright);">404</div>
+        <h1 class="h4 fw-bold mb-2">Resource Not Found</h1>
+        <p class="small px-muted mb-4">The portfolio or page you requested is private, moved, or does not exist.</p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="{% url 'builder:landing' %}" class="btn btn-px-primary">Return Home</a>
+            <a href="{% url 'builder:template_gallery' %}" class="btn btn-px-outline">Explore Templates</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

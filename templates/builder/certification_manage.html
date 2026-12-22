@@ -1,0 +1,68 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}Certifications{% endblock %}
+
+{% block content %}
+{% include 'builder/partials/portfolio_selector.html' %}
+
+{% if portfolio %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="px-card p-4">
+            <h2 class="h5 fw-bold mb-3">{% if edit_instance %}Edit Certification{% else %}Add Certification{% endif %}</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="portfolio_id" value="{{ portfolio.pk }}">
+                {% if edit_instance %}<input type="hidden" name="edit_id" value="{{ edit_instance.pk }}">{% endif %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+                </div>
+                {% endfor %}
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-px-primary flex-grow-1">{% if edit_instance %}Update{% else %}Add Certification{% endif %}</button>
+                    {% if edit_instance %}<a href="{% url 'builder:certification_manage' %}?portfolio={{ portfolio.pk }}" class="btn btn-px-outline">Cancel</a>{% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="px-card p-4">
+            <h2 class="h5 fw-bold mb-3">Certifications ({{ items|length }})</h2>
+            {% if items %}
+            <div class="d-flex flex-column gap-3">
+                {% for cert in items %}
+                <div class="p-3 rounded border d-flex justify-content-between align-items-start gap-2" style="border-color: var(--px-border) !important;">
+                    <div>
+                        <div class="fw-bold">{{ cert.certificate_name }}</div>
+                        <div class="small px-muted">{{ cert.issuing_organization }}{% if cert.issue_date %} &middot; {{ cert.issue_date }}{% endif %}</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'builder:certification_manage' %}?portfolio={{ portfolio.pk }}&edit={{ cert.pk }}" class="btn btn-sm btn-px-outline">Edit</a>
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="portfolio_id" value="{{ portfolio.pk }}">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="item_id" value="{{ cert.pk }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="small px-muted mb-0">No certifications added yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="px-card p-5 text-center">
+    <h2 class="h5 fw-bold">No Portfolio Selected</h2>
+    <a href="{% url 'builder:portfolio_create' %}" class="btn btn-px-primary mt-2">Create Portfolio</a>
+</div>
+{% endif %}
+{% endblock %}

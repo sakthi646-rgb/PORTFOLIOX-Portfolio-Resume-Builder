@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+    <div class="px-card p-4 p-md-5 w-100" style="max-width: 440px;">
+        <div class="text-center mb-4">
+            <a href="{% url 'builder:landing' %}" class="text-decoration-none d-inline-block mb-3">
+                {% include 'partials/logo.html' %}
+            </a>
+            <h1 class="h4 fw-bold mb-1">Sign In to Studio</h1>
+            <p class="small px-muted mb-0">Access your 3D portfolios, live editor, and resume exports</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger small">
+                {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+                    <a href="{% url 'builder:password_reset' %}" class="small">Forgot password?</a>
+                </div>
+                <div class="input-group">
+                    {{ form.password }}
+                    <button type="button" class="btn btn-px-outline pw-toggle-btn" data-target="{{ form.password.id_for_label }}" aria-label="Toggle password visibility">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-px-primary px-magnetic w-100 py-2">Sign In</button>
+        </form>
+
+        <div class="text-center mt-4 small px-muted">
+            New to {{ BRAND_NAME }}?
+            <a href="{% url 'builder:register' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" class="fw-semibold">Create an account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

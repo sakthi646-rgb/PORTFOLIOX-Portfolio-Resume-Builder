@@ -1,0 +1,381 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ BRAND_NAME }} — Blood Black Cinematic 3D Portfolio Builder{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/portfolio_templates.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg sticky-top px-navbar">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'builder:landing' %}">
+            {% include 'partials/logo.html' %}
+        </a>
+        <div class="d-flex align-items-center gap-2 d-lg-none">
+            <button type="button" data-theme-toggle class="btn btn-sm btn-px-outline" aria-label="Toggle theme">
+                <i data-theme-icon class="bi bi-sun"></i>
+            </button>
+            <button class="navbar-toggler border-0 text-light" type="button" data-bs-toggle="collapse" data-bs-target="#landingNav" aria-controls="landingNav" aria-expanded="false" aria-label="Toggle navigation">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+        <div class="collapse navbar-collapse" id="landingNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
+                <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                <li class="nav-item"><a class="nav-link" href="#how-it-works">Workflow</a></li>
+                <li class="nav-item"><a class="nav-link" href="#templates">3D Templates</a></li>
+                <li class="nav-item"><a class="nav-link" href="#resume-preview">Resume Studio</a></li>
+                <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" data-cursor-toggle class="btn btn-sm btn-px-outline d-none d-xl-inline-flex align-items-center gap-1" title="Toggle custom cursor">
+                    <i data-lucide="mouse-pointer-2"></i> <span data-cursor-label class="small">Cursor: On</span>
+                </button>
+                <button type="button" data-theme-toggle class="btn btn-sm btn-px-outline d-none d-lg-inline-flex" aria-label="Toggle theme">
+                    <i data-theme-icon class="bi bi-sun"></i>
+                </button>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'builder:dashboard' %}" class="btn btn-sm btn-px-primary px-magnetic px-3 d-inline-flex align-items-center gap-1">
+                        <i data-lucide="layout-dashboard"></i> Dashboard
+                    </a>
+                {% else %}
+                    <a href="{% url 'builder:login' %}" class="btn btn-sm btn-px-outline px-3">Login</a>
+                    <a href="{% url 'builder:register' %}" class="btn btn-sm btn-px-primary px-magnetic px-3">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="px-glass-pill mb-3 px-hero-reveal">
+                    <i data-lucide="flame"></i> Blood Black Cinematic Edition
+                </span>
+                <h1 class="display-4 fw-bold lh-sm mb-3 px-hero-reveal">
+                    Craft Cinematic <span class="px-crimson-text">3D Portfolios</span>.<br>
+                    Export ATS Resumes.
+                </h1>
+                <p class="lead px-muted mb-4 px-hero-reveal">
+                    Build dark, high-contrast interactive WebGL developer and creative portfolios with GSAP choreography, 14 distinct templates (8 interactive 3D + 6 classic), live split-screen editing, and ReportLab A4 PDF export.
+                </p>
+                <div class="d-flex flex-wrap gap-3 px-hero-reveal">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'builder:dashboard' %}" class="btn btn-lg btn-px-primary px-magnetic px-4 d-inline-flex align-items-center gap-2">
+                            <i data-lucide="layout-dashboard"></i> Open Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'builder:register' %}" class="btn btn-lg btn-px-primary px-magnetic px-4 d-inline-flex align-items-center gap-2">
+                            <i data-lucide="rocket"></i> Create Portfolio
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'builder:template_gallery' %}" class="btn btn-lg btn-px-outline px-magnetic px-4 d-inline-flex align-items-center gap-2">
+                        <i data-lucide="box"></i> Explore 14 Templates
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 mt-4 small px-muted px-hero-reveal">
+                    <span class="d-inline-flex align-items-center gap-1"><i data-lucide="check-circle-2" style="color:var(--blood-bright);"></i> 8 Interactive 3D Worlds</span>
+                    <span class="d-inline-flex align-items-center gap-1"><i data-lucide="check-circle-2" style="color:var(--blood-bright);"></i> 6 Classic Themes</span>
+                    <span class="d-inline-flex align-items-center gap-1"><i data-lucide="check-circle-2" style="color:var(--blood-bright);"></i> 4 ATS PDF Layouts</span>
+                </div>
+            </div>
+
+            <div class="col-lg-6 px-hero-reveal">
+                <div class="px-hero-browser">
+                    <div class="px-hero-browser-bar justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="px-dot" style="background:#FF1428;"></span>
+                            <span class="px-dot" style="background:#660000;"></span>
+                            <span class="px-dot" style="background:#292929;"></span>
+                            <span class="small px-muted ms-2 px-mono text-truncate">/templates/liquid-blood/preview/</span>
+                        </div>
+                        <span class="badge bg-primary">Interactive 3D</span>
+                    </div>
+                    <div class="p-3" style="background: #030303;">
+                        <div class="px-liquid-stage mb-3" style="height: 230px;">
+                            <canvas id="pxLandingLiquidCanvas" data-blood-liquid-canvas aria-label="Interactive Blood-Red Liquid 3D Ribbon"></canvas>
+                        </div>
+                        <div class="p-3 rounded-3" style="background: #0D0D0D; border: 1px solid #292929;">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <div class="fw-bold">{{ sample_preview.portfolio.full_name }} &middot; <span style="color:var(--blood-bright);">Student Developer</span></div>
+                                    <div class="small px-muted">B.Tech AI &amp; Data Science &middot; Mountzion College of Engineering and Technology</div>
+                                </div>
+                                <a href="{% url 'builder:template_preview' 'liquid-blood' %}" class="btn btn-sm btn-px-primary px-magnetic">
+                                    Preview 3D
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5 border-top" style="border-color: var(--px-border) !important;">
+    <div class="container">
+        <div class="text-center mb-5 px-reveal">
+            <h2 class="fw-bold">Engineered for Precision &amp; Presence</h2>
+            <p class="px-muted mb-0">Built on Django, MySQL 8.0, Three.js WebGL, GSAP ScrollTrigger, and ReportLab.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4 px-reveal">
+                <div class="px-card px-card-hover p-4 h-100">
+                    <div class="px-stat-icon mb-3"><i data-lucide="box"></i></div>
+                    <h3 class="h5 fw-bold">8 Blood Black 3D Worlds</h3>
+                    <p class="px-muted small mb-0">Dark Magic grimoire, Cosmic Orbit planets, Neural Core 3D head, Blood Matrix, Crimson Workspace, Liquid Blood, Black Royal, and Phantom Gallery.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 px-reveal">
+                <div class="px-card px-card-hover p-4 h-100">
+                    <div class="px-stat-icon mb-3"><i data-lucide="columns-3"></i></div>
+                    <h3 class="h5 fw-bold">Split-Screen Live Editor</h3>
+                    <p class="px-muted small mb-0">Edit profile fields, reorder sections via drag-and-drop, switch templates without losing data, and preview Mobile/Tablet/Desktop live.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 px-reveal">
+                <div class="px-card px-card-hover p-4 h-100">
+                    <div class="px-stat-icon mb-3"><i data-lucide="file-text"></i></div>
+                    <h3 class="h5 fw-bold">ATS-Ready A4 PDF Studio</h3>
+                    <p class="px-muted small mb-0">Export crisp, white-canvas selectable A4 resumes in ATS Friendly, Modern Professional, Creative, and Executive formats.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 px-reveal">
+                <div class="px-card px-card-hover p-4 h-100">
+                    <div class="px-stat-icon mb-3"><i data-lucide="bar-chart-3"></i></div>
+                    <h3 class="h5 fw-bold">Authentic MySQL Analytics</h3>
+                    <p class="px-muted small mb-0">Track public visitor views, unique visitors, PDF downloads, and device categories while excluding owner previews.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 px-reveal">
+                <div class="px-card px-card-hover p-4 h-100">
+                    <div class="px-stat-icon mb-3"><i data-lucide="shield-check"></i></div>
+                    <h3 class="h5 fw-bold">Draft Privacy &amp; Controls</h3>
+                    <p class="px-muted small mb-0">Keep draft portfolios private (404) until published and toggle public visibility for email, phone, resume download, and contact form.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 px-reveal">
+                <div class="px-card px-card-hover p-4 h-100">
+                    <div class="px-stat-icon mb-3"><i data-lucide="cpu"></i></div>
+                    <h3 class="h5 fw-bold">240Hz-Ready Adaptive 3D</h3>
+                    <p class="px-muted small mb-0">On-demand template loading, inactive-tab pause, resource disposal, reduced-motion support, and graceful WebGL fallbacks.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section id="how-it-works" class="py-5 border-top" style="border-color: var(--px-border) !important;">
+    <div class="container">
+        <div class="text-center mb-5 px-reveal">
+            <h2 class="fw-bold">Workflow</h2>
+            <p class="px-muted mb-0">Go from structured career data to an interactive 3D showcase and A4 PDF resume.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 px-reveal">
+                <div class="px-card p-4 h-100 text-center">
+                    <span class="px-glass-pill mb-3">01</span>
+                    <h3 class="h6 fw-bold">Enter Profile Once</h3>
+                    <p class="small px-muted mb-0">Save education, skills, experience, projects, certifications, and awards in MySQL.</p>
+                </div>
+            </div>
+            <div class="col-md-3 px-reveal">
+                <div class="px-card p-4 h-100 text-center">
+                    <span class="px-glass-pill mb-3">02</span>
+                    <h3 class="h6 fw-bold">Select Any Template</h3>
+                    <p class="small px-muted mb-0">Preview and switch between 8 Blood Black 3D experiences and 6 classic themes.</p>
+                </div>
+            </div>
+            <div class="col-md-3 px-reveal">
+                <div class="px-card p-4 h-100 text-center">
+                    <span class="px-glass-pill mb-3">03</span>
+                    <h3 class="h6 fw-bold">Export ATS Resume</h3>
+                    <p class="small px-muted mb-0">Generate clean white-background ReportLab A4 PDFs with clickable links.</p>
+                </div>
+            </div>
+            <div class="col-md-3 px-reveal">
+                <div class="px-card p-4 h-100 text-center">
+                    <span class="px-glass-pill mb-3">04</span>
+                    <h3 class="h6 fw-bold">Publish &amp; Measure</h3>
+                    <p class="small px-muted mb-0">Share your custom URL and inspect real visitor analytics.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured 3D Templates -->
+<section id="templates" class="py-5 border-top" style="border-color: var(--px-border) !important;">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 px-reveal">
+            <div>
+                <span class="px-glass-pill mb-2"><i data-lucide="sparkles"></i> 8 Blood Black 3D + 6 Classic</span>
+                <h2 class="fw-bold mb-1">Interactive 3D Portfolio Templates</h2>
+                <p class="px-muted mb-0">Preview any template live with sample data or apply it directly to your portfolio.</p>
+            </div>
+            <a href="{% url 'builder:template_gallery' %}" class="btn btn-px-outline px-magnetic">
+                View All 14 Templates <i data-lucide="arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for tpl in recommended_3d_templates %}
+            <div class="col-md-6 col-lg-4 px-tpl-card px-reveal">
+                <div class="px-card px-tpl-card-inner overflow-hidden h-100 d-flex flex-column">
+                    {% include 'builder/partials/template_thumbnail.html' with tpl=tpl %}
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h3 class="h5 fw-bold mb-0">{{ tpl.name }}</h3>
+                            <span class="badge bg-primary">{{ tpl.category }}</span>
+                        </div>
+                        <p class="small px-muted flex-grow-1">{{ tpl.description }}</p>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'builder:template_preview' tpl.identifier %}" class="btn btn-sm btn-px-outline flex-grow-1">
+                                <i data-lucide="eye"></i> Preview
+                            </a>
+                            <a href="{% url 'builder:use_template' tpl.identifier %}" class="btn btn-sm btn-px-primary flex-grow-1">
+                                Use Template
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Resume Generator Preview -->
+<section id="resume-preview" class="py-5 border-top" style="border-color: var(--px-border) !important;">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5 px-reveal">
+                <span class="px-glass-pill mb-2"><i data-lucide="file-check"></i> ReportLab Engine</span>
+                <h2 class="fw-bold mb-3">A4 Resume Studio</h2>
+                <p class="px-muted">Preserves crisp, readable white A4 paper layouts for ATS parsing while syncing directly from your portfolio database.</p>
+                <ul class="list-unstyled d-flex flex-column gap-2 small">
+                    {% for rtpl in resume_templates %}
+                    <li class="px-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>{{ rtpl.name }}</strong>
+                            {% if rtpl.recommended %}<span class="badge bg-primary">ATS Recommended</span>{% endif %}
+                        </div>
+                        <span class="px-muted">{{ rtpl.description }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col-lg-7 px-reveal">
+                <div class="px-card p-4">
+                    <div class="bg-white text-dark rounded-3 p-4 shadow-sm border">
+                        <div class="border-bottom pb-2 mb-3">
+                            <div class="h4 fw-bold mb-0 text-dark">SAKTHI</div>
+                            <div class="text-secondary small">Student Developer &middot; B.Tech Artificial Intelligence and Data Science &middot; Mountzion College of Engineering and Technology (2024–2028)</div>
+                        </div>
+                        <div class="small fw-bold text-uppercase mb-1" style="color: #990000;">Technical Skills</div>
+                        <p class="small text-secondary mb-3">Python, Java, React.js, SQL, Django, Machine Learning</p>
+                        <div class="small fw-bold text-uppercase mb-1" style="color: #990000;">Featured Projects</div>
+                        <div class="small text-dark fw-semibold">PORTFOLIOX Portfolio Builder &middot; TECHZONE Electronics Catalog</div>
+                        <p class="small text-secondary mb-0">Built full-stack Django &amp; MySQL platforms with interactive Three.js 3D previews and ReportLab A4 PDF export.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section id="faq" class="py-5 border-top" style="border-color: var(--px-border) !important;">
+    <div class="container" style="max-width: 820px;">
+        <div class="text-center mb-4 px-reveal">
+            <h2 class="fw-bold">Frequently Asked Questions</h2>
+        </div>
+        <div class="accordion px-reveal" id="faqAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                        Can I switch between 3D and classic templates without losing my data?
+                    </button>
+                </h2>
+                <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body small px-muted">
+                        Yes. All personal info, skills, projects, education, and achievements are stored independently in MySQL, so switching between all 14 templates preserves 100% of your content.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                        Can I disable the custom blood-red cursor or 3D motion effects?
+                    </button>
+                </h2>
+                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body small px-muted">
+                        Yes. Touch devices automatically disable custom cursor effects, and desktop users can toggle the custom cursor anytime in the header or Account Settings. Reduced-motion preferences are respected globally.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                        Are generated PDF resumes ATS-friendly?
+                    </button>
+                </h2>
+                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body small px-muted">
+                        Yes. Our ATS Friendly layout uses a clean white background, single-column hierarchy, embedded Unicode TrueType fonts, selectable text, and clickable links generated by ReportLab.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="py-5 border-top" style="border-color: var(--px-border) !important;">
+    <div class="container" style="max-width: 720px;">
+        <div class="px-card p-4 p-md-5 px-reveal">
+            <h2 class="fw-bold mb-2 text-center">Questions or Feedback?</h2>
+            <p class="px-muted text-center small mb-4">Send us a quick note or create an account to launch your 3D portfolio.</p>
+            <form method="post" action="{% url 'builder:landing' %}" class="row g-3">
+                {% csrf_token %}
+                <div class="col-md-6">
+                    <label for="landingName" class="form-label">Name</label>
+                    <input type="text" id="landingName" name="name" class="form-control" required placeholder="Your name">
+                </div>
+                <div class="col-md-6">
+                    <label for="landingEmail" class="form-label">Email</label>
+                    <input type="email" id="landingEmail" name="email" class="form-control" required placeholder="you@example.com">
+                </div>
+                <div class="col-12">
+                    <label for="landingMessage" class="form-label">Message</label>
+                    <textarea id="landingMessage" name="message" rows="3" class="form-control" required placeholder="Tell us how we can help..."></textarea>
+                </div>
+                <div class="col-12 text-center">
+                    <button type="submit" class="btn btn-px-primary px-magnetic px-4">
+                        <i data-lucide="send"></i> Send Inquiry
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<footer class="py-4 border-top small px-muted" style="border-color: var(--px-border) !important;">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>{% include 'partials/logo.html' %}</div>
+        <div>Built with Django, MySQL 8.0, Three.js, GSAP &amp; ReportLab.</div>
+        <div>&copy; {% now "Y" %} {{ BRAND_NAME }}</div>
+    </div>
+</footer>
+{% endblock %}

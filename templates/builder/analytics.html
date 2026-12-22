@@ -1,0 +1,193 @@
+{% extends 'dashboard_base.html' %}
+
+{% block page_title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Portfolio Analytics</h2>
+        <p class="px-muted small mb-0">Privacy-conscious visitor tracking (owner previews excluded).</p>
+    </div>
+</div>
+
+<!-- Filters -->
+<form method="get" class="px-card p-3 mb-4 row g-2 align-items-end">
+    <div class="col-md-3">
+        <label class="form-label small mb-1">Portfolio</label>
+        <select name="portfolio" class="form-select form-select-sm">
+            <option value="">All Portfolios</option>
+            {% for p in portfolios %}
+            <option value="{{ p.pk }}" {% if selected_portfolio_id == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.portfolio_title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small mb-1">Date Range</label>
+        <select name="range" id="rangeSelect" class="form-select form-select-sm">
+            <option value="7" {% if range_key == '7' %}selected{% endif %}>Last 7 days</option>
+            <option value="30" {% if range_key == '30' %}selected{% endif %}>Last 30 days</option>
+            <option value="90" {% if range_key == '90' %}selected{% endif %}>Last 90 days</option>
+            <option value="custom" {% if range_key == 'custom' %}selected{% endif %}>Custom range</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small mb-1">Grouping</label>
+        <select name="granularity" class="form-select form-select-sm">
+            <option value="daily" {% if granularity == 'daily' %}selected{% endif %}>Daily</option>
+            <option value="weekly" {% if granularity == 'weekly' %}selected{% endif %}>Weekly</option>
+            <option value="monthly" {% if granularity == 'monthly' %}selected{% endif %}>Monthly</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small mb-1">Start Date</label>
+        <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small mb-1">End Date</label>
+        <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-1">
+        <button type="submit" class="btn btn-sm btn-px-primary w-100">Apply</button>
+    </div>
+</form>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="px-card p-3">
+            <div class="small px-muted">Total Views</div>
+            <div class="h3 fw-bold mb-0">{{ total_views }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="px-card p-3">
+            <div class="small px-muted">Estimated Unique Visitors</div>
+            <div class="h3 fw-bold mb-0">{{ unique_visitors }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="px-card p-3">
+            <div class="small px-muted">Resume Downloads</div>
+            <div class="h3 fw-bold mb-0">{{ resume_downloads }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="px-card p-3">
+            <div class="small px-muted">Contact Messages</div>
+            <div class="h3 fw-bold mb-0">{{ contact_messages_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="px-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Views Over Time ({{ granularity|title }})</h3>
+                {% if top_portfolio %}
+                <span class="small px-muted">Top: <strong>{{ top_portfolio.portfolio__portfolio_title }}</strong> ({{ top_portfolio.view_count }})</span>
+                {% endif %}
+            </div>
+            <div style="height: 280px;">
+                <canvas id="analyticsTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="px-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3">Device Breakdown</h3>
+            <div style="height: 280px;">
+                <canvas id="analyticsDeviceChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="px-card p-4">
+    <h3 class="h6 fw-bold mb-3">Portfolio Breakdown</h3>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr class="small px-muted">
+                    <th>Portfolio</th>
+                    <th>Status</th>
+                    <th>Views</th>
+                    <th>Resume Downloads</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in portfolio_breakdown %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ p.portfolio_title }}</div>
+                        <div class="small px-muted">/p/{{ p.slug }}/</div>
+                    </td>
+                    <td>
+                        {% if p.is_published %}<span class="badge bg-success">Published</span>{% else %}<span class="badge bg-secondary">Draft</span>{% endif %}
+                    </td>
+                    <td>{{ p.views_count }}</td>
+                    <td>{{ p.downloads_count }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="small px-muted">No portfolios available yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const trendEl = document.getElementById('analyticsTrendChart');
+    if (trendEl) {
+        new Chart(trendEl, {
+            type: 'line',
+            data: {
+                labels: {{ trend_labels_json|safe }},
+                datasets: [{
+                    label: 'Views',
+                    data: {{ trend_values_json|safe }},
+                    borderColor: '#FF1428',
+                    backgroundColor: 'rgba(176, 0, 0, 0.18)',
+                    tension: 0.35,
+                    fill: true,
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#A3A3A3' } } },
+                scales: {
+                    x: { ticks: { color: '#A3A3A3' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                    y: { beginAtZero: true, ticks: { precision: 0, color: '#A3A3A3' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+                }
+            }
+        });
+    }
+
+    const deviceEl = document.getElementById('analyticsDeviceChart');
+    if (deviceEl) {
+        new Chart(deviceEl, {
+            type: 'doughnut',
+            data: {
+                labels: ['Desktop', 'Tablet', 'Mobile', 'Other'],
+                datasets: [{
+                    data: {{ device_values_json|safe }},
+                    backgroundColor: ['#FF1428', '#B00000', '#660000', '#525252'],
+                    borderColor: '#101010'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { color: '#A3A3A3' } } }
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

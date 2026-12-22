@@ -1,0 +1,220 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block page_title %}Live Editor — {{ portfolio.portfolio_title }}{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/portfolio_templates.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div id="pxLiveEditor"
+     data-autosave-url="{% url 'builder:api_portfolio_autosave' portfolio.pk %}"
+     data-reorder-url="{% url 'builder:api_sections_reorder' portfolio.pk %}"
+     data-reset-url="{% url 'builder:api_reset_customization' portfolio.pk %}"
+     data-csrf="{{ csrf_token }}">
+
+    <!-- Editor Toolbar -->
+    <div class="px-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-bold">{{ portfolio.portfolio_title }}</span>
+            <span id="pxSaveStatus" class="badge bg-success">All changes saved</span>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Device Preview">
+                <button type="button" class="btn btn-px-outline active" data-viewport="desktop"><i class="bi bi-laptop"></i> Desktop</button>
+                <button type="button" class="btn btn-px-outline" data-viewport="tablet"><i class="bi bi-tablet"></i> Tablet</button>
+                <button type="button" class="btn btn-px-outline" data-viewport="mobile"><i class="bi bi-phone"></i> Mobile</button>
+            </div>
+            <button type="button" id="pxFullscreenBtn" class="btn btn-sm btn-px-outline">
+                <i class="bi bi-fullscreen"></i> Fullscreen
+            </button>
+            <button type="button" id="pxResetCustomizationBtn" class="btn btn-sm btn-outline-warning">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </button>
+            <a href="{% url 'builder:portfolio_preview' portfolio.pk %}" target="_blank" class="btn btn-sm btn-px-outline">
+                <i class="bi bi-eye"></i> New Tab
+            </a>
+            {% if portfolio.is_published %}
+            <button type="button" class="btn btn-sm btn-px-primary" data-copy-link="{{ request.scheme }}://{{ request.get_host }}{% url 'builder:public_portfolio' portfolio.slug %}">
+                <i class="bi bi-link-45deg"></i> Copy Public URL
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Split Screen -->
+    <div class="px-editor-grid">
+        <!-- Left Pane: Controls -->
+        <div class="px-card p-3">
+            <ul class="nav nav-pills nav-fill mb-3 small" id="editorTabs" role="tablist">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabProfile" type="button">Profile</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabDesign" type="button">Theme</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabSections" type="button">Sections</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabPhoto" type="button">Photo</button></li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- Profile & Privacy -->
+                <div class="tab-pane fade show active" id="tabProfile">
+                    <div class="mb-2">
+                        <label class="form-label small">Portfolio Title</label>
+                        <input type="text" class="form-control form-control-sm" data-autosave-field="portfolio_title" value="{{ portfolio.portfolio_title }}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Full Name</label>
+                        <input type="text" class="form-control form-control-sm" data-autosave-field="full_name" value="{{ portfolio.full_name }}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Professional Title</label>
+                        <input type="text" class="form-control form-control-sm" data-autosave-field="professional_title" value="{{ portfolio.professional_title }}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Biography</label>
+                        <textarea rows="4" class="form-control form-control-sm" data-autosave-field="biography">{{ portfolio.biography }}</textarea>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small">Email</label>
+                            <input type="email" class="form-control form-control-sm" data-autosave-field="email" value="{{ portfolio.email }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small">Phone</label>
+                            <input type="text" class="form-control form-control-sm" data-autosave-field="phone_number" value="{{ portfolio.phone_number }}">
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Location</label>
+                        <input type="text" class="form-control form-control-sm" data-autosave-field="location" value="{{ portfolio.location }}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">GitHub URL</label>
+                        <input type="url" class="form-control form-control-sm" data-autosave-field="github_url" value="{{ portfolio.github_url }}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">LinkedIn URL</label>
+                        <input type="url" class="form-control form-control-sm" data-autosave-field="linkedin_url" value="{{ portfolio.linkedin_url }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Personal Website</label>
+                        <input type="url" class="form-control form-control-sm" data-autosave-field="personal_website" value="{{ portfolio.personal_website }}">
+                    </div>
+
+                    <div class="border-top pt-2 small">
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" id="pubSwitch" data-autosave-field="is_published" {% if portfolio.is_published %}checked{% endif %}>
+                            <label class="form-check-label" for="pubSwitch">Publish Portfolio Publicly</label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" id="emailPubSwitch" data-autosave-field="show_email_public" {% if portfolio.show_email_public %}checked{% endif %}>
+                            <label class="form-check-label" for="emailPubSwitch">Show Email Publicly</label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" id="phonePubSwitch" data-autosave-field="show_phone_public" {% if portfolio.show_phone_public %}checked{% endif %}>
+                            <label class="form-check-label" for="phonePubSwitch">Show Phone Publicly</label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" id="resumePubSwitch" data-autosave-field="allow_resume_download" {% if portfolio.allow_resume_download %}checked{% endif %}>
+                            <label class="form-check-label" for="resumePubSwitch">Allow Resume Download</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="contactPubSwitch" data-autosave-field="show_contact_form" {% if portfolio.show_contact_form %}checked{% endif %}>
+                            <label class="form-check-label" for="contactPubSwitch">Show Contact Form</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theme & Colors -->
+                <div class="tab-pane fade" id="tabDesign">
+                    <div class="mb-3">
+                        <label class="form-label small">Selected Template</label>
+                        <select class="form-select form-select-sm" data-autosave-field="selected_template">
+                            {% for tpl in templates %}
+                            <option value="{{ tpl.identifier }}" data-identifier="{{ tpl.identifier }}" {% if portfolio.selected_template_id == tpl.id %}selected{% endif %}>
+                                {{ tpl.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small">Primary Color</label>
+                            <input type="color" class="form-control form-control-color w-100" data-autosave-field="primary_color" value="{{ portfolio.primary_color }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small">Secondary Color</label>
+                            <input type="color" class="form-control form-control-color w-100" data-autosave-field="secondary_color" value="{{ portfolio.secondary_color }}">
+                        </div>
+                    </div>
+                    <div class="small px-muted mb-2">Manage Portfolio Data:</div>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'builder:skill_manage' %}?portfolio={{ portfolio.pk }}" class="btn btn-sm btn-px-outline">Manage Skills</a>
+                        <a href="{% url 'builder:experience_manage' %}?portfolio={{ portfolio.pk }}" class="btn btn-sm btn-px-outline">Manage Experience</a>
+                        <a href="{% url 'builder:project_manage' %}?portfolio={{ portfolio.pk }}" class="btn btn-sm btn-px-outline">Manage Projects</a>
+                        <a href="{% url 'builder:education_manage' %}?portfolio={{ portfolio.pk }}" class="btn btn-sm btn-px-outline">Manage Education</a>
+                        <a href="{% url 'builder:certification_manage' %}?portfolio={{ portfolio.pk }}" class="btn btn-sm btn-px-outline">Manage Certifications</a>
+                        <a href="{% url 'builder:achievement_manage' %}?portfolio={{ portfolio.pk }}" class="btn btn-sm btn-px-outline">Manage Achievements</a>
+                    </div>
+                </div>
+
+                <!-- Drag-and-Drop Sections -->
+                <div class="tab-pane fade" id="tabSections">
+                    <p class="small px-muted mb-2">Drag sections or use arrows to reorder; toggle switch to show or hide.</p>
+                    <div id="pxSectionList">
+                        {% for sec in sections %}
+                        <div class="px-section-item" draggable="true" data-section="{{ sec.section_name }}">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-grip-vertical px-muted"></i>
+                                <span class="small fw-semibold">{{ sec.get_section_name_display }}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-sm btn-px-outline px-move-up py-0 px-1" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+                                <button type="button" class="btn btn-sm btn-px-outline px-move-down py-0 px-1" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input px-section-toggle" type="checkbox" {% if sec.is_visible %}checked{% endif %} aria-label="Toggle {{ sec.get_section_name_display }}">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Photo Upload (Form POST for multipart file) -->
+                <div class="tab-pane fade" id="tabPhoto">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {% for field in form %}
+                            {% if field.name == 'profile_picture' %}
+                            <div class="mb-3">
+                                <label class="form-label small">Upload Profile Picture</label>
+                                {{ field }}
+                                {% if portfolio.profile_picture %}
+                                <img id="editorProfilePreview" src="{{ portfolio.profile_picture.url }}" class="mt-2 rounded" style="max-height: 120px;" alt="Current photo">
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <div class="d-none">{{ field }}</div>
+                            {% endif %}
+                        {% endfor %}
+                        <button type="submit" class="btn btn-sm btn-px-primary w-100">Upload &amp; Optimize Photo</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Pane: Live Preview -->
+        <div id="pxPreviewStage" class="px-preview-stage">
+            <div id="pxPreviewFrame" class="px-preview-frame viewport-desktop">
+                <div id="pxPreviewContent">
+                    {% include 'portfolios/portfolio_render_fragment.html' with portfolio=preview_ctx.portfolio template_id=preview_ctx.template_id template_meta=preview_ctx.template_meta skills=preview_ctx.skills educations=preview_ctx.educations experiences=preview_ctx.experiences projects=preview_ctx.projects certifications=preview_ctx.certifications achievements=preview_ctx.achievements sections=preview_ctx.sections is_preview=True %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/portfolio_3d_scenes.js' %}"></script>
+<script src="{% static 'js/editor.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,496 @@
+/* ==========================================================================
+   PORTFOLIOX — 14 Portfolio Templates (8 Blood Black 3D + 6 Preserved Classic)
+   ========================================================================== */
+
+.px-preview-toolbar {
+    background: rgba(3, 3, 3, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid #292929;
+    color: #FFFFFF;
+    z-index: 1060;
+}
+
+.px-sample-stage {
+    background: #030303;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.px-sample-frame {
+    width: 100%;
+    transition: max-width 0.25s ease;
+    overflow-x: hidden;
+}
+
+.px-sample-frame.viewport-tablet {
+    max-width: 768px;
+    margin: 1rem auto;
+    border: 1px solid #292929;
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+}
+
+.px-sample-frame.viewport-mobile {
+    max-width: 375px;
+    margin: 1rem auto;
+    border: 1px solid #292929;
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+}
+
+.pt-root {
+    --tpl-primary: #B00000;
+    --tpl-secondary: #FF1428;
+    font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+}
+
+.pt-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem;
+    position: relative;
+    z-index: 2;
+}
+
+.pt-avatar {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--tpl-primary);
+}
+
+.pt-avatar-placeholder {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.25rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--tpl-secondary), var(--tpl-primary));
+    color: #FFFFFF;
+}
+
+.pt-section {
+    margin-top: 2.6rem;
+    scroll-margin-top: 84px;
+}
+
+.pt-section-title {
+    font-weight: 700;
+    font-size: 1.35rem;
+    margin-bottom: 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: 'Space Grotesk', 'Poppins', sans-serif;
+}
+
+.pt-pill {
+    display: inline-block;
+    padding: 0.25rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.pt-card {
+    border-radius: 14px;
+    padding: 1.25rem;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pt-card:hover {
+    transform: translateY(-3px);
+}
+
+.pt-project-img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 0.85rem;
+}
+
+.pt-progress {
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.10);
+}
+
+.pt-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--tpl-primary), var(--tpl-secondary));
+    border-radius: 999px;
+}
+
+.pt-muted-tpl {
+    opacity: 0.78;
+}
+
+/* ==========================================================================
+   Shared 3D Stage, Loader, WebGL Fallback, & HUD Navigation
+   ========================================================================== */
+.pt-3d-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.pt-3d-nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.pt-3d-nav-link {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.34rem 0.72rem;
+    border-radius: 999px;
+    text-decoration: none;
+    border: 1px solid #292929;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pt-3d-nav-link:hover {
+    border-color: #FF1428;
+    background: rgba(176, 0, 0, 0.24);
+    color: #FFFFFF;
+}
+
+.pt-3d-stage {
+    position: relative;
+    height: 410px;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #292929;
+    background: radial-gradient(circle at center, rgba(176, 0, 0, 0.14), #030303 78%);
+}
+
+.pt-3d-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+}
+
+.pt-3d-loader {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 3, 3, 0.92);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    z-index: 5;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.pt-3d-loader.is-loaded {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.pt-3d-loader-track {
+    width: 180px;
+    height: 4px;
+    border-radius: 999px;
+    background: #1f1f1f;
+    overflow: hidden;
+}
+
+.pt-3d-loader-bar {
+    height: 100%;
+    width: 10%;
+    background: linear-gradient(90deg, #660000, #B00000, #FF1428);
+    transition: width 0.2s ease;
+}
+
+.pt-webgl-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    text-align: center;
+    background: radial-gradient(circle at center, rgba(176, 0, 0, 0.18), #030303 75%);
+    z-index: 4;
+}
+
+.pt-3d-hud-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0.6rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(transparent, rgba(3, 3, 3, 0.92));
+    z-index: 3;
+    font-size: 0.75rem;
+}
+
+.pt-flame-cursor-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+}
+
+.pt-studio-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 3, 3, 0.90);
+    backdrop-filter: blur(16px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    z-index: 1090;
+}
+
+.pt-studio-lightbox.is-open {
+    display: flex;
+}
+
+.pt-studio-lightbox-card {
+    max-width: 780px;
+    width: 100%;
+    background: #0D0D0D;
+    border: 1px solid #B00000;
+    border-radius: 16px;
+    padding: 1.5rem;
+    color: #FFFFFF;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+}
+
+/* ==========================================================================
+   8 Blood Black Interactive 3D Templates
+   ========================================================================== */
+
+/* Shared dark matte baseline for the 8 Blood Black themes */
+.tpl-dark-magic,
+.tpl-cosmic-orbit,
+.tpl-neural-core,
+.tpl-crimson-workspace,
+.tpl-liquid-blood,
+.tpl-cyber-nexus,
+.tpl-minimal-luxury,
+.tpl-phantom-gallery {
+    background-color: #020202;
+    color: #FFFFFF;
+}
+
+/* 01. Dark Magic */
+.tpl-dark-magic {
+    background: radial-gradient(circle at 50% 10%, rgba(176, 0, 0, 0.22), transparent 55%), #030303;
+}
+.tpl-dark-magic .pt-3d-nav,
+.tpl-dark-magic .pt-hero,
+.tpl-dark-magic .pt-card {
+    background: rgba(16, 8, 10, 0.84);
+    border: 1px solid rgba(176, 0, 0, 0.38);
+}
+.tpl-dark-magic .pt-hero { border-radius: 16px; padding: 2rem; box-shadow: 0 0 36px rgba(176, 0, 0, 0.16); }
+.tpl-dark-magic .pt-section-title {
+    color: #FF1428;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.7rem;
+}
+.tpl-dark-magic .pt-pill {
+    background: rgba(176, 0, 0, 0.24);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 20, 40, 0.45);
+}
+
+/* 02. Cosmic Orbit */
+.tpl-cosmic-orbit {
+    background: radial-gradient(ellipse at top, #150305 0%, #030303 68%);
+}
+.tpl-cosmic-orbit .pt-3d-nav,
+.tpl-cosmic-orbit .pt-hero,
+.tpl-cosmic-orbit .pt-card {
+    background: rgba(14, 14, 14, 0.82);
+    border: 1px solid rgba(255, 20, 40, 0.28);
+    backdrop-filter: blur(12px);
+}
+.tpl-cosmic-orbit .pt-hero { border-radius: 18px; padding: 2rem; }
+.tpl-cosmic-orbit .pt-section-title { border-bottom: 1px solid rgba(176, 0, 0, 0.35); padding-bottom: 0.45rem; }
+.tpl-cosmic-orbit .pt-pill { background: rgba(176, 0, 0, 0.22); color: #FFFFFF; border: 1px solid rgba(255, 20, 40, 0.4); }
+
+/* 03. Neural Core */
+.tpl-neural-core {
+    background: radial-gradient(circle at 80% 15%, rgba(176, 0, 0, 0.16), transparent 50%), #030303;
+}
+.tpl-neural-core .pt-3d-nav,
+.tpl-neural-core .pt-hero,
+.tpl-neural-core .pt-card {
+    background: rgba(13, 13, 13, 0.86);
+    border: 1px solid #292929;
+}
+.tpl-neural-core .pt-card:hover { border-color: #FF1428; box-shadow: 0 0 24px rgba(176, 0, 0, 0.24); }
+.tpl-neural-core .pt-hero { border-radius: 16px; padding: 2rem; border-left: 3px solid #FF1428; }
+.tpl-neural-core .pt-section-title { color: #FF1428; font-family: 'JetBrains Mono', monospace; }
+.tpl-neural-core .pt-pill { background: rgba(176, 0, 0, 0.2); color: #FFFFFF; border: 1px solid rgba(255, 20, 40, 0.4); }
+
+/* 06. Cyber Nexus */
+.tpl-cyber-nexus {
+    background: radial-gradient(circle at 20% 20%, rgba(120, 0, 0, 0.2), transparent 48%), #020202;
+}
+.tpl-cyber-nexus .pt-3d-nav,
+.tpl-cyber-nexus .pt-hero,
+.tpl-cyber-nexus .pt-card {
+    background: rgba(10, 10, 10, 0.9);
+    border: 1px solid rgba(184, 0, 0, 0.34);
+}
+.tpl-cyber-nexus .pt-hero { border-radius: 14px; padding: 2rem; }
+.tpl-cyber-nexus .pt-section-title { color: #FF1525; font-family: 'JetBrains Mono', monospace; }
+.tpl-cyber-nexus .pt-pill { background: rgba(53, 0, 0, 0.55); color: #FFFFFF; border: 1px solid rgba(255, 21, 37, 0.45); }
+.pt-blood-terminal {
+    background: #040404;
+    border: 1px solid rgba(255, 21, 37, 0.38);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: #FF1525;
+}
+
+/* 05. Crimson Workspace */
+.tpl-crimson-workspace { background: #050505; }
+.tpl-crimson-workspace .pt-3d-nav,
+.tpl-crimson-workspace .pt-hero,
+.tpl-crimson-workspace .pt-card {
+    background: #0E0E0E;
+    border: 1px solid #292929;
+}
+.tpl-crimson-workspace .pt-hero { border-radius: 14px; padding: 2rem; border-top: 2px solid #B00000; }
+.tpl-crimson-workspace .pt-section-title { color: #FF1428; }
+.tpl-crimson-workspace .pt-pill { background: rgba(176, 0, 0, 0.22); color: #FFFFFF; border: 1px solid rgba(255, 20, 40, 0.38); }
+
+/* 06. Liquid Blood */
+.tpl-liquid-blood {
+    background: radial-gradient(circle at 75% 20%, rgba(176, 0, 0, 0.18), transparent 52%), #030303;
+}
+.tpl-liquid-blood .pt-3d-nav,
+.tpl-liquid-blood .pt-hero,
+.tpl-liquid-blood .pt-card {
+    background: rgba(16, 16, 16, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(20px);
+    border-radius: 18px;
+}
+.tpl-liquid-blood .pt-hero { padding: 2.2rem; border-color: rgba(255, 20, 40, 0.32); }
+.tpl-liquid-blood .pt-section-title { color: #FFFFFF; border-left: 3px solid #FF1428; padding-left: 0.75rem; }
+.tpl-liquid-blood .pt-pill { background: rgba(176, 0, 0, 0.22); color: #FFFFFF; border: 1px solid rgba(255, 20, 40, 0.4); }
+
+/* 07. Minimal Luxury */
+.tpl-minimal-luxury {
+    background: radial-gradient(circle at 50% 0%, rgba(120, 0, 0, 0.22), transparent 50%), #020202;
+}
+.tpl-minimal-luxury .pt-3d-nav,
+.tpl-minimal-luxury .pt-hero,
+.tpl-minimal-luxury .pt-card {
+    background: rgba(12, 10, 10, 0.88);
+    border: 1px solid rgba(184, 0, 0, 0.38);
+    border-radius: 10px;
+}
+.tpl-minimal-luxury .pt-hero { padding: 2.25rem; }
+.tpl-minimal-luxury h1,
+.tpl-minimal-luxury .pt-section-title { font-family: 'Cormorant Garamond', Georgia, serif; }
+.tpl-minimal-luxury .pt-section-title { color: #FF1525; font-size: 1.7rem; border-bottom: 1px solid rgba(184, 0, 0, 0.35); padding-bottom: 0.4rem; }
+.tpl-minimal-luxury .pt-pill { background: #350000; color: #FFFFFF; border: 1px solid #B80000; }
+
+/* 08. Phantom Gallery */
+.tpl-phantom-gallery {
+    background: radial-gradient(circle at 50% 15%, rgba(176, 0, 0, 0.16), transparent 55%), #040404;
+}
+.tpl-phantom-gallery .pt-3d-nav,
+.tpl-phantom-gallery .pt-hero,
+.tpl-phantom-gallery .pt-card {
+    background: #0E0E0E;
+    border: 1px solid #292929;
+}
+.tpl-phantom-gallery .pt-hero { border-radius: 18px; padding: 2rem; }
+.tpl-phantom-gallery .pt-card:hover { border-color: #FF1428; }
+.tpl-phantom-gallery .pt-section-title { color: #FF1428; font-size: 1.5rem; }
+.tpl-phantom-gallery .pt-pill { background: rgba(176, 0, 0, 0.22); color: #FFFFFF; border: 1px solid rgba(255, 20, 40, 0.4); }
+
+/* ==========================================================================
+   6 Original Portfolio Templates (Preserved)
+   ========================================================================== */
+.tpl-minimal-professional { background-color: #FFFFFF; color: #0F172A; }
+.tpl-minimal-professional .pt-hero { border-bottom: 1px solid #E2E8F0; padding-bottom: 2rem; }
+.tpl-minimal-professional .pt-card { background: #F8FAFC; border: 1px solid #E2E8F0; }
+.tpl-minimal-professional .pt-section-title { color: #0F172A; border-left: 4px solid var(--tpl-primary); padding-left: 0.75rem; }
+.tpl-minimal-professional .pt-pill { background: rgba(37, 99, 235, 0.10); color: var(--tpl-primary); }
+
+.tpl-modern-developer { background-color: #0B1120; color: #E2E8F0; }
+.tpl-modern-developer .pt-hero { background: #111827; border: 1px solid #1E293B; border-radius: 16px; padding: 2rem; }
+.tpl-modern-developer .pt-mono { font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; }
+.tpl-modern-developer .pt-card { background: #111827; border: 1px solid #1F2937; }
+.tpl-modern-developer .pt-section-title { color: var(--tpl-primary); font-family: 'JetBrains Mono', Consolas, monospace; }
+.tpl-modern-developer .pt-pill { background: rgba(6, 182, 212, 0.14); color: var(--tpl-primary); border: 1px solid rgba(6, 182, 212, 0.30); }
+
+.tpl-creative-designer { background-color: #FAF5FF; color: #1E1B4B; }
+.tpl-creative-designer .pt-hero { background: #FFFFFF; border: 2px solid var(--tpl-primary); border-radius: 24px; padding: 2.25rem; box-shadow: 8px 8px 0 var(--tpl-primary); }
+.tpl-creative-designer .pt-card { background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.25); box-shadow: 4px 4px 0 rgba(124, 58, 237, 0.15); }
+.tpl-creative-designer .pt-section-title { font-size: 1.6rem; font-weight: 800; color: var(--tpl-primary); }
+.tpl-creative-designer .pt-pill { background: var(--tpl-secondary); color: #FFFFFF; }
+
+.tpl-corporate-professional { background-color: #F8FAFC; color: #0F172A; }
+.tpl-corporate-professional .pt-hero { background: var(--tpl-primary); color: #FFFFFF; border-radius: 12px; padding: 2.25rem; }
+.tpl-corporate-professional .pt-hero .pt-muted-tpl { color: rgba(255, 255, 255, 0.85) !important; }
+.tpl-corporate-professional .pt-card { background: #FFFFFF; border: 1px solid #CBD5E1; border-top: 3px solid var(--tpl-primary); }
+.tpl-corporate-professional .pt-section-title { color: var(--tpl-primary); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1.1rem; border-bottom: 2px solid #CBD5E1; padding-bottom: 0.45rem; }
+.tpl-corporate-professional .pt-pill { background: #E2E8F0; color: #1E293B; }
+
+.tpl-futuristic-neon { background-color: #09090F; color: #F8FAFC; }
+.tpl-futuristic-neon .pt-hero { background: rgba(21, 21, 33, 0.85); border: 1px solid rgba(124, 58, 237, 0.45); border-radius: 18px; padding: 2.25rem; box-shadow: 0 0 36px rgba(124, 58, 237, 0.18); }
+.tpl-futuristic-neon .pt-card { background: rgba(21, 21, 33, 0.80); border: 1px solid rgba(6, 182, 212, 0.28); backdrop-filter: blur(10px); }
+.tpl-futuristic-neon .pt-section-title { color: #F8FAFC; border-bottom: 1px solid rgba(124, 58, 237, 0.4); padding-bottom: 0.5rem; }
+.tpl-futuristic-neon .pt-pill { background: rgba(124, 58, 237, 0.20); color: #E2E8F0; border: 1px solid rgba(124, 58, 237, 0.45); }
+
+.tpl-elegant-portfolio { background-color: #FCFBF7; color: #1C1917; font-family: Georgia, 'Times New Roman', serif; }
+.tpl-elegant-portfolio .pt-hero { border-top: 2px solid var(--tpl-primary); border-bottom: 1px solid #D6D3D1; padding: 2.25rem 0; }
+.tpl-elegant-portfolio .pt-card { background: #FFFFFF; border: 1px solid #E7E5E4; border-radius: 6px; }
+.tpl-elegant-portfolio .pt-section-title { font-weight: 600; letter-spacing: 0.03em; color: var(--tpl-primary); border-bottom: 1px solid #D6D3D1; padding-bottom: 0.4rem; }
+.tpl-elegant-portfolio .pt-pill { background: #F5F5F4; color: #44403C; border: 1px solid #D6D3D1; font-family: 'Inter', sans-serif; }
+
+@media (max-width: 767.98px) {
+    .pt-3d-stage { height: 310px; }
+}
+
+@media (max-width: 575.98px) {
+    .pt-container { padding: 1.15rem 0.9rem; }
+    .pt-hero { padding: 1.25rem !important; }
+    .pt-3d-stage { height: 260px; }
+}

@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ BRAND_NAME }} — Cinematic 3D Portfolio Builder &amp; Resume Studio{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23020202'/%3E%3Cpath d='M8 8l16 16M24 8L8 24' stroke='%23FF1525' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    {% block meta %}{% endblock %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/app.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "{% static 'vendor/three/three.module.min.js' %}",
+            "three/addons/": "{% static 'vendor/three/jsm/' %}"
+        }
+    }
+    </script>
+    <script>
+        (function () {
+            if (sessionStorage.getItem('px_blood_intro_done') === '1' ||
+                (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                document.documentElement.classList.add('px-skip-intro');
+            }
+        })();
+    </script>
+    <style>.px-skip-intro #pxIntroOverlay { display: none !important; }</style>
+</head>
+<body class="px-page-enter" data-static-url="{% static '' %}">
+<div class="px-ambient-bg" aria-hidden="true"></div>
+
+<!-- Once-per-session PORTFOLIOX 0-4s Droplet-Merge Cinematic Intro -->
+<div id="pxIntroOverlay" class="px-intro-overlay" role="dialog" aria-label="PORTFOLIOX Intro">
+    <canvas id="pxIntroDroplets" class="px-intro-droplets-canvas" aria-hidden="true"></canvas>
+    <div id="pxIntroEmblem" class="px-intro-emblem" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="54" height="54" fill="none">
+            <defs>
+                <linearGradient id="pxIntroX" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FF1525"/>
+                    <stop offset="55%" stop-color="#B80000"/>
+                    <stop offset="100%" stop-color="#350000"/>
+                </linearGradient>
+            </defs>
+            <path d="M5 5L13.5 16L5 27H10.8L16 19.8L21.2 27H27L18.5 16L27 5H21.2L16 12.2L10.8 5H5Z" fill="url(#pxIntroX)" stroke="rgba(255,255,255,0.5)" stroke-width="0.8"/>
+        </svg>
+    </div>
+    <div id="pxIntroWordmark" class="px-intro-wordmark">{{ BRAND_NAME }}</div>
+    <div class="px-intro-bar-track"><div class="px-intro-bar-fill"></div></div>
+    <button type="button" id="pxSkipIntroBtn" class="btn btn-sm btn-px-outline px-3" style="position:relative;z-index:2;">Skip Intro</button>
+</div>
+
+<!-- Optional Blood-Red Cursor Overlay -->
+<canvas id="pxCursorCanvas" class="px-cursor-canvas" aria-hidden="true"></canvas>
+<div id="pxCursorDot" class="px-cursor-dot" aria-hidden="true"></div>
+<div id="pxCursorRing" class="px-cursor-ring" aria-hidden="true"></div>
+
+{% block body_layout %}
+    {% block navbar %}{% endblock %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'vendor/lucide/lucide.min.js' %}"></script>
+<script src="{% static 'vendor/gsap/gsap.min.js' %}"></script>
+<script src="{% static 'vendor/gsap/ScrollTrigger.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
